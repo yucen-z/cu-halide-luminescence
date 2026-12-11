@@ -1,254 +1,420 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="auto">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>铜光工坊 · Cu(I) 卤化物发光小游戏</title>
-<meta name="description" content="一个关于铜(I)基卤化物发光的网页小游戏：动手合成、点亮样品、看动画理解自陷激子发光。">
+<title>铜光工坊 v4 · 发光材料探索游戏</title>
+<meta name="description" content="铜(I)卤化物与经典发光材料交互游戏：选原料定工艺合成晶体、紫外暗箱点亮、原理动画、具体器件与 AI 融合实验。">
 <style>
-:root{--bg:#070910;--panel:#111622;--panel2:#171e2d;--line:#2a3550;--ink:#e9e6dc;--mute:#8f96a8;--gold:#f2c86b;--ok:#7ddc9a;--warn:#ff8a73;--uv:#9d6bff;
---sans:"PingFang SC","Noto Sans SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;--mono:Menlo,Consolas,monospace}
+:root{
+  --bg:#fafafa;--sf:#ffffff;--sf2:#f4f4f5;--sf3:#ececef;
+  --line:#e4e4e7;--line2:#d4d4d8;
+  --ink:#111113;--ink2:#52525b;--mute:#8e8e93;
+  --acc:#b5631e;--acc-ink:#ffffff;--acc-bg:rgba(181,99,30,.09);--acc-bd:rgba(181,99,30,.32);
+  --uv:#6d4aff;--uv-bg:rgba(109,74,255,.10);
+  --ok:#15803d;--ok-bg:rgba(21,128,61,.09);--ok-bd:rgba(21,128,61,.32);
+  --warn:#dc2626;
+  --cv-bg:#f3f3f6;--cv-dark:#0b0c12;
+  --sh:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.03);
+  --r:14px;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media(prefers-color-scheme:dark){
+  html[data-theme="auto"]{
+    --bg:#09090b;--sf:#121215;--sf2:#1a1a1f;--sf3:#232329;
+    --line:#27272a;--line2:#3f3f46;
+    --ink:#f4f4f5;--ink2:#a1a1aa;--mute:#71717a;
+    --acc:#e0a458;--acc-ink:#140d04;--acc-bg:rgba(224,164,88,.12);--acc-bd:rgba(224,164,88,.38);
+    --uv:#9f85ff;--uv-bg:rgba(159,133,255,.14);
+    --ok:#4ade80;--ok-bg:rgba(74,222,128,.10);--ok-bd:rgba(74,222,128,.34);
+    --warn:#f87171;
+    --cv-bg:#101014;--cv-dark:#060609;
+    --sh:0 1px 2px rgba(0,0,0,.35);
+  }
+}
+html[data-theme="dark"]{
+  --bg:#09090b;--sf:#121215;--sf2:#1a1a1f;--sf3:#232329;
+  --line:#27272a;--line2:#3f3f46;
+  --ink:#f4f4f5;--ink2:#a1a1aa;--mute:#71717a;
+  --acc:#e0a458;--acc-ink:#140d04;--acc-bg:rgba(224,164,88,.12);--acc-bd:rgba(224,164,88,.38);
+  --uv:#9f85ff;--uv-bg:rgba(159,133,255,.14);
+  --ok:#4ade80;--ok-bg:rgba(74,222,128,.10);--ok-bd:rgba(74,222,128,.34);
+  --warn:#f87171;
+  --cv-bg:#101014;--cv-dark:#060609;
+  --sh:0 1px 2px rgba(0,0,0,.35);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
-body{background:radial-gradient(900px 500px at 85% -10%,rgba(157,107,255,.12),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(242,200,107,.08),transparent 60%),var(--bg);min-height:100vh}
-a{color:var(--gold)}
-button{font-family:inherit;cursor:pointer}
-header{position:sticky;top:0;z-index:30;background:rgba(7,9,16,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.hw{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
-.brand{font-weight:700;letter-spacing:.08em;color:var(--gold);font-size:18px;white-space:nowrap}
-nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
-nav button{background:none;border:1px solid transparent;color:var(--mute);padding:6px 10px;border-radius:20px;font-size:14px}
-nav button.on{color:#fff;border-color:var(--gold);background:rgba(242,200,107,.12)}
-.score{font-family:var(--mono);color:var(--gold);font-size:13px;white-space:nowrap}
-main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
-section{display:none}section.on{display:block;animation:fd .35s}
-@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-h2{margin:4px 0 4px;font-size:22px}
-.sub{color:var(--mute);font-size:13.5px;margin:0 0 12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.col{flex:1;min-width:280px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
-.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 11px;border-radius:999px;font-size:13.5px;transition:.15s}
-.chip:hover{border-color:#4a5a80}
-.chip.on{border-color:var(--gold);background:rgba(242,200,107,.16);color:#fff;box-shadow:0 0 12px rgba(242,200,107,.25)}
-.chip small{color:var(--mute);margin-left:4px}
-.btn{background:linear-gradient(180deg,#f2c86b,#d79f3a);color:#1b1305;border:none;padding:9px 18px;border-radius:999px;font-weight:700;font-size:14.5px;box-shadow:0 4px 18px rgba(242,200,107,.25)}
-.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);box-shadow:none;font-weight:500}
-.btn.uv{background:linear-gradient(180deg,#b28cff,#7b4fe0);color:#fff;box-shadow:0 4px 18px rgba(157,107,255,.35)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-canvas{display:block;width:100%;border-radius:12px;background:#05070c;touch-action:manipulation}
-.lbl{font-size:12.5px;color:var(--mute);letter-spacing:.05em}
-.schem{display:inline-block;font-size:11px;color:#ffb35c;border:1px dashed rgba(255,179,92,.6);padding:0 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
-.cap{font-size:14px;min-height:3.2em;margin-top:8px}
-.cap b{color:var(--gold)}
-.ref{font-size:12px;color:var(--mute)}
-.ref a{color:#9fb4ff}
-input[type=range]{width:100%;accent-color:var(--gold)}
-.sl{display:grid;grid-template-columns:5.5em 1fr 4.5em;align-items:center;gap:8px;font-size:13px;margin:4px 0}
-.sl output{font-family:var(--mono);color:var(--gold);text-align:right}
-.order{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(90deg,rgba(242,200,107,.14),rgba(242,200,107,.02));border:1px solid rgba(242,200,107,.45);border-radius:14px;padding:10px 14px;margin-bottom:12px}
-.order .ic{font-size:30px;line-height:1}
-.order h3{margin:0;font-size:16px;color:var(--gold)}
-.order p{margin:2px 0 0;font-size:13.5px}
-.prog{display:flex;gap:4px;margin-top:6px}.prog i{width:18px;height:6px;border-radius:3px;background:#2a3550}.prog i.d{background:var(--ok)}.prog i.c{background:var(--gold)}
-.result{margin-top:10px;border-radius:12px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);font-size:14px}
-.result.new{border-color:var(--ok);box-shadow:0 0 20px rgba(125,220,154,.18)}
-.result h4{margin:0 0 4px;font-size:16px}
-.kv{font-family:var(--mono);font-size:12.5px;color:var(--gold)}
-.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);background:#1c2a1f;border:1px solid var(--ok);color:#dfffe8;padding:10px 18px;border-radius:999px;opacity:0;transition:.35s;z-index:50;pointer-events:none;font-size:14px;max-width:92vw;text-align:center}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.dx{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px;position:relative;overflow:hidden}
-.dx .gem{width:56px;height:56px;margin:4px auto 6px;border-radius:12px;transform:rotate(45deg);background:#1a2030;border:1px solid #2f3a55}
-.dx.lock{opacity:.55}.dx.lock .nm{filter:blur(4px)}
-.dx .nm{font-weight:700;font-size:13.5px}
-.city-wrap{position:relative}
-.bld{cursor:pointer}
-.bld:hover .roof{filter:brightness(1.4)}
-.chal{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
-.flip{perspective:800px;height:118px;cursor:pointer}
-.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
-.flip.on .in{transform:rotateY(180deg)}
-.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;padding:10px 12px;border:1px solid var(--line);font-size:13px}
-.flip .f{background:linear-gradient(135deg,#2a1414,#151a26);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:15px;text-align:center}
-.flip .b{background:var(--panel2);transform:rotateY(180deg);overflow:auto}
-.bars{display:flex;flex-direction:column;gap:7px;margin:8px 0}
-.bar{display:grid;grid-template-columns:11em 1fr;gap:8px;align-items:center;font-size:12.5px}
-.bar .t{height:16px;border-radius:8px;background:#1a2132;overflow:hidden;position:relative}
-.bar .t i{display:block;height:100%;width:0;border-radius:8px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-.bar .t span{position:absolute;right:6px;top:-1px;font-family:var(--mono);font-size:11.5px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
-.note{font-size:12px;color:var(--mute)}
-.intro{position:fixed;inset:0;z-index:60;background:rgba(5,6,10,.94);display:flex;align-items:center;justify-content:center;padding:20px}
-.intro .box{max-width:520px;text-align:center}
-.intro h1{font-size:30px;color:var(--gold);margin:6px 0;letter-spacing:.1em}
-.intro canvas{background:transparent;height:150px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.55;transition:background .2s,color .2s}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer;color:inherit}
+
+/* Header */
+header{position:sticky;top:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hw{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.04em;font-size:16px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+nav{display:flex;gap:3px;flex:1;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:1px solid transparent;color:var(--ink2);padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:500;white-space:nowrap;transition:.16s}
+nav button:hover{color:var(--ink);background:var(--sf2)}
+nav button.on{color:var(--ink);background:var(--sf);border-color:var(--line2);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.hud{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pill-stat{font-family:var(--mono);font-size:12.5px;color:var(--ink2);background:var(--sf);border:1px solid var(--line);padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.pill-stat b{color:var(--acc)}
+.theme-btn{background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--ink2);transition:.15s}
+.theme-btn:hover{border-color:var(--line2);color:var(--ink)}
+
+/* Layout */
+main{max-width:1120px;margin:0 auto;padding:18px 16px 64px}
+section{display:none}section.on{display:block;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+h2{margin:0 0 4px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 14px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:1;min-width:290px}
+.lbl{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lbl:first-child{margin-top:0}
+.note{font-size:12px;color:var(--ink2)}
+.schem{display:inline-block;font-size:10.5px;font-weight:600;color:var(--acc);border:1px dashed var(--acc-bd);background:var(--acc-bg);padding:0 6px;border-radius:999px;margin-left:4px;vertical-align:middle}
+
+/* Segmented & Chips */
+.seg{display:inline-flex;background:var(--sf2);border:1px solid var(--line);padding:3px;border-radius:999px;gap:2px}
+.seg button{background:none;border:none;padding:5px 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink2);transition:.16s}
+.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--sf2);border:1px solid var(--line);color:var(--ink);padding:6px 11px;border-radius:10px;font-size:13px;display:inline-flex;align-items:center;gap:5px;transition:.14s;line-height:1.25}
+.chip:hover{border-color:var(--line2);background:var(--sf3)}
+.chip.on{border-color:var(--acc);background:var(--acc-bg);color:var(--ink);font-weight:600}
+.chip small{color:var(--mute);font-size:11px;font-weight:400}
+.chip .sw{width:8px;height:8px;border-radius:50%;flex:none}
+
+.meth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:6px}
+.mbtn{background:var(--sf2);border:1px solid var(--line);border-radius:11px;padding:8px 9px;text-align:left;transition:.15s;display:flex;flex-direction:column;gap:2px}
+.mbtn:hover{border-color:var(--line2);background:var(--sf3)}
+.mbtn.on{border-color:var(--acc);background:var(--acc-bg)}
+.mbtn b{font-size:13px;font-weight:600}
+.mbtn span{font-size:11px;color:var(--mute)}
+
+/* Buttons */
+.btn{background:var(--ink);color:var(--bg);border:1px solid var(--ink);padding:8px 18px;border-radius:999px;font-weight:600;font-size:13.5px;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){opacity:.88}
+.btn.acc{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.uv{background:var(--uv);color:#fff;border-color:var(--uv)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn.ghost:hover:not(:disabled){background:var(--sf2)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Order banner */
+.order{display:flex;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);padding:11px 14px;margin-bottom:14px;box-shadow:var(--sh)}
+.order .ic{font-size:24px;line-height:1;width:36px;height:36px;border-radius:10px;background:var(--acc-bg);display:flex;align-items:center;justify-content:center;flex:none}
+.order h3{margin:0;font-size:14.5px;font-weight:700}
+.order p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.prog{display:flex;gap:4px;margin-top:6px}.prog i{width:18px;height:4px;border-radius:2px;background:var(--line)}.prog i.d{background:var(--ok)}.prog i.c{background:var(--acc)}
+
+/* Stage & Canvas */
+canvas{display:block;width:100%;border-radius:11px;background:var(--cv-bg);touch-action:manipulation;border:1px solid var(--line)}
+canvas.darkbox{background:var(--cv-dark);border-color:rgba(159,133,255,.35)}
+.kv-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.tag{font-family:var(--mono);font-size:11.5px;background:var(--sf2);border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tag.acc{background:var(--acc-bg);border-color:var(--acc-bd);color:var(--acc);font-weight:600}
+.tag.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok);font-weight:600}
+.cite{font-family:var(--mono);font-size:11px;margin-left:2px;color:var(--acc);font-weight:600}
+
+/* Result & controls */
+.res-box{margin-top:10px;border-radius:11px;padding:11px 13px;background:var(--sf2);border:1px solid var(--line);font-size:13px}
+.res-box.new{border-color:var(--ok-bd);background:var(--ok-bg)}
+.res-box h4{margin:0 0 3px;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sl{display:grid;grid-template-columns:5.5em 1fr 4.8em;align-items:center;gap:8px;font-size:12.5px;margin:5px 0}
+.sl output{font-family:var(--mono);color:var(--acc);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:13px;width:100%}
+
+/* Bars */
+.bars{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:10.5em 1fr auto;gap:10px;align-items:center;font-size:12px}
+.bar .t{height:12px;border-radius:6px;background:var(--sf3);overflow:hidden;position:relative}
+.bar .t i{display:block;height:100%;width:0;border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar .v{font-family:var(--mono);font-size:11.5px;color:var(--ink2);font-weight:600;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+
+/* App & AI cards */
+.scene-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+.sc-btn{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:left;transition:.16s;position:relative;overflow:hidden}
+.sc-btn:hover{border-color:var(--line2)}
+.sc-btn.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sc-btn .s-ic{font-size:20px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.sc-btn .s-dot{width:8px;height:8px;border-radius:50%;background:var(--line2);transition:.25s}
+.sc-btn.lit .s-dot{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.sc-btn b{display:block;font-size:13.5px}
+.sc-btn small{color:var(--mute);font-size:11.5px}
+
+/* Dex */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.dx{background:var(--sf);border:1px solid var(--line);border-radius:13px;padding:12px 10px;text-align:center;font-size:12.5px;position:relative;transition:.15s;cursor:pointer}
+.dx:hover{border-color:var(--line2)}
+.dx.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.dx .gem{width:46px;height:46px;margin:4px auto 8px;border-radius:11px;transform:rotate(45deg);background:var(--sf2);border:1px solid var(--line)}
+.dx.lock{opacity:.52;cursor:default}.dx.lock .nm{filter:blur(3.5px)}
+.dx .nm{font-weight:700;font-size:13px;margin-bottom:2px}
+.dx .badge{position:absolute;top:7px;right:7px;font-size:10px;padding:1px 6px;border-radius:999px;background:var(--sf2);color:var(--mute);border:1px solid var(--line)}
+
+/* Synapse 5x5 grid */
+.syn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:190px;margin:6px auto}
+.syn-cell{aspect-ratio:1;border-radius:7px;border:1px solid var(--line);background:var(--sf2);transition:.15s;cursor:pointer}
+.syn-cell.on{background:var(--acc);border-color:var(--acc);box-shadow:0 0 12px var(--acc-bd)}
+
+/* Lamp & Ink */
+.lamp{width:84px;height:84px;border-radius:50%;background:var(--sf3);border:1px solid var(--line);transition:.35s;flex:none}
+.ink-stage{position:relative;height:150px;border-radius:11px;background:var(--sf2);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;transition:.35s;user-select:none}
+.ink-stage.uv{background:#0b0a14;border-color:rgba(159,133,255,.4)}
+.ink-stage .sec{font-family:var(--mono);font-size:28px;font-weight:800;letter-spacing:.18em;opacity:0;transition:.45s;text-align:center}
+.ink-stage.uv .sec,.ink-stage.afterglow .sec{opacity:1}
+
+/* Intro Splash */
+.intro{position:fixed;inset:0;z-index:80;background:var(--bg);background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;padding:20px}
+.intro .box{max-width:440px;width:100%;text-align:center;background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:26px 24px;box-shadow:var(--sh)}
+.intro h1{font-size:26px;margin:8px 0 6px;letter-spacing:.04em}
+.intro canvas{background:transparent;border:none;height:110px}
 .hide{display:none!important}
-.mixer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13.5px;width:100%}
-.lamp{width:110px;height:110px;border-radius:50%;margin:8px auto;background:#222;transition:.4s}
-.ink{position:relative;height:120px;border-radius:12px;background:linear-gradient(135deg,#e8e0c8,#cfc4a6);overflow:hidden;color:#6b5f45;display:flex;align-items:center;justify-content:center;font-size:13px;transition:.4s}
-.ink.dark{background:#0d0b16;color:#3a3550}
-.ink .sec{position:absolute;font-size:30px;font-weight:900;letter-spacing:.2em;opacity:0;transition:.6s}
-.ink.dark .sec{opacity:1}
-.foot{margin-top:30px;font-size:12px;color:var(--mute);text-align:center}
-@media(max-width:600px){nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.bar{grid-template-columns:8em 1fr}h2{font-size:19px}.brand{font-size:16px}nav button{padding:5px 8px;font-size:13px}}
+
+/* Toast & Ref */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;opacity:0;transition:.28s;z-index:90;pointer-events:none;font-size:13px;font-weight:500;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.refs{padding-left:20px;margin:10px 0 0;font-size:12px;color:var(--ink2);line-height:1.65}
+.refs li{margin-bottom:4px}
+.foot{margin-top:32px;font-size:11.5px;color:var(--mute);text-align:center}
+
+@media(max-width:640px){
+  .hw{padding:8px 12px}
+  nav{order:3;flex-basis:100%}
+  .bar{grid-template-columns:1fr;gap:3px}
+  .bar .v{text-align:left}
+  .meth-grid{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
+
 <div class="intro" id="intro"><div class="box">
-  <canvas id="introCv" width="520" height="150"></canvas>
-  <h1>铜光工坊</h1>
-  <p style="color:#c9c3b3">你是一名新来的发光材料工匠。<br>用 <b style="color:#f2c86b">一价铜 Cu⁺</b>、<b style="color:#c9a2ff">卤素</b> 和 <b style="color:#9fe0ff">阳离子/配体</b> 拼出晶体，<br>用紫外灯把它们 <b>点亮</b>，完成订单，收集图鉴，点亮整座城市。</p>
-  <button class="btn" id="startBtn">开始游戏 ▶</button>
-  <p class="note" style="margin-top:14px">动画里的能级、晶格属于示意；凡写出具体数字的，都来自公开文献，可在「图鉴」页底部查出处。</p>
+  <canvas id="introCv" width="380" height="110"></canvas>
+  <h1>铜光工坊 <span style="font-size:13px;font-weight:500;color:var(--acc)">v4</span></h1>
+  <p class="sub" style="margin-bottom:18px">挑原料、定工艺，合成铜(I)卤化物与经典发光材料；<br>在紫外暗箱点亮它们，探索具体器件与 AI 融合实验。</p>
+  <button class="btn acc" id="startBtn" style="padding:10px 26px">进入工坊 ▶</button>
+  <p class="note" style="margin-top:14px;font-size:11.5px">图动画为主 · 具体数字均附 Crossref 核验 DOI · 示意处已标明</p>
 </div></div>
 
 <header><div class="hw">
-  <div class="brand">⚗ 铜光工坊</div>
+  <div class="brand"><span class="dot"></span>铜光工坊</div>
   <nav id="nav">
     <button data-s="lab" class="on">⚗ 合成工坊</button>
     <button data-s="theory">🔬 原理剧场</button>
-    <button data-s="city">🌃 点亮城市</button>
-    <button data-s="dex">📖 图鉴</button>
+    <button data-s="apps">⚡ 具体应用</button>
+    <button data-s="ai">🤖 AI × 发光</button>
+    <button data-s="dex">📖 图鉴对比</button>
   </nav>
-  <div class="score">⭐ <b id="stars">0</b> · 图鉴 <b id="dexN">0</b>/<span id="dexT">11</span></div>
+  <div class="hud">
+    <span class="pill-stat">⭐ <b id="stars">0</b> · <b id="dexN">0</b>/<span id="dexT">20</span></span>
+    <button class="theme-btn" id="themeBtn" title="切换浅白 / 深黑 / 自动">◐ 自动</button>
+  </div>
 </div></header>
 
 <main>
-<!-- ============ 合成工坊 ============ -->
+<!-- ===================== 1. 合成工坊 ===================== -->
 <section id="s-lab" class="on">
   <div class="order" id="order"></div>
   <div class="row">
-    <div class="col card" style="flex:1.1">
-      <div class="lbl">① 阳离子 / 有机配体 <span class="note">（负责把无机发光单元隔开）</span></div>
-      <div class="chips" id="pickA"></div>
-      <div class="lbl">② 卤素 X</div>
-      <div class="chips" id="pickX"></div>
-      <div class="lbl">③ Cu–X 无机骨架</div>
-      <div class="chips" id="pickC"></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button class="btn" id="synBtn">🔥 加热溶解 → 降温结晶</button>
-        <span class="note" id="pickHint"></span>
+    <div class="col card" style="flex:1.12">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div class="seg" id="rackSeg">
+          <button data-r="cu" class="on">⚗ 铜(I)卤化物</button>
+          <button data-r="cl">🏛 经典发光材料</button>
+        </div>
+        <span class="note" id="rackNote">选原料 + 定合成工艺</span>
       </div>
-      <div id="special"></div>
+
+      <div class="lbl"><span id="lblSrc">① 铜盐 / 核心原料</span></div>
+      <div class="chips" id="pickSrc"></div>
+
+      <div class="lbl"><span id="lblLig">② 阳离子 / 有机配体 / 掺杂剂</span></div>
+      <div class="chips" id="pickLig"></div>
+
+      <div id="ratioWrap" class="hide" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--line)">
+        <div class="lbl" style="margin:0 0 5px"><span id="ratioLbl">配比 / 掺杂微调</span></div>
+        <div class="chips" id="pickRatio"></div>
+      </div>
+
+      <div class="lbl" style="margin-top:12px"><span>③ 合成方式（决定晶相与形貌）</span></div>
+      <div class="meth-grid" id="pickMeth"></div>
+
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">
+        <button class="btn acc" id="synBtn" disabled>▶ 启动合成</button>
+        <span class="note" id="pickHint">选齐原料与工艺</span>
+      </div>
+
+      <div id="labExtra" style="margin-top:12px"></div>
     </div>
+
     <div class="col card">
-      <canvas id="labCv" height="260"></canvas>
-      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-        <button class="btn uv" id="uvBtn" disabled>💡 打开紫外灯</button>
-        <span class="note" id="uvNote">先合成一块晶体</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span class="lbl" style="margin:0" id="stageLbl">实验反应台 · 日光</span>
+        <span class="note" id="uvNote">等待合成</span>
       </div>
-      <canvas id="specCv" height="110" style="margin-top:8px"></canvas>
+      <canvas id="labCv" height="255"></canvas>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn uv" id="uvBtn" disabled>💡 打开紫外暗箱</button>
+        <button class="btn ghost sm hide" id="grindQuickBtn">⚙️ 现场研磨变色</button>
+      </div>
+      <div id="qdWrap" class="hide" style="margin-top:8px">
+        <div class="sl"><span>量子点粒径</span><input type="range" id="qdSize" min="2.3" max="5.5" step="0.1" value="3.6"><output id="qdOut">3.6 nm</output></div>
+      </div>
+      <canvas id="specCv" height="106" style="margin-top:10px"></canvas>
       <div id="result"></div>
     </div>
   </div>
 </section>
 
-<!-- ============ 原理剧场 ============ -->
+<!-- ===================== 2. 原理剧场 ===================== -->
 <section id="s-theory">
-  <h2>原理剧场</h2>
-  <p class="sub">四幕小动画：点按钮、拖滑块、直接点画面都会有反应。<span class="schem">示意</span> 动画只表现趋势，不对应某个具体材料的数值。</p>
-  <div class="chips" id="actPick"></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <div>
+      <h2>原理剧场</h2>
+      <p class="sub" style="margin:0">五幕互动动画：点画面、拖滑块，看懂铜(I)自陷激子与经典发光机制的本质区别。<span class="schem">动画为趋势示意</span></p>
+    </div>
+    <div class="chips" id="actPick"></div>
+  </div>
   <div class="card">
-    <canvas id="thCv" height="340"></canvas>
-    <div id="thCtl" style="margin-top:8px"></div>
-    <div class="cap" id="thCap"></div>
+    <canvas id="thCv" height="330"></canvas>
+    <div id="thCtl" style="margin-top:10px"></div>
+    <div id="thCap" style="margin-top:8px;font-size:13.5px;color:var(--ink2)"></div>
   </div>
 </section>
 
-<!-- ============ 点亮城市 ============ -->
-<section id="s-city">
-  <h2>点亮城市 · 这个方向现在走到哪了</h2>
-  <p class="sub">点城市里的建筑，把它「点亮」，看看铜(I)卤化物已经在哪些地方派上用场。亮起 <b id="litN">0</b>/5</p>
-  <div class="card city-wrap"><svg id="city" viewBox="0 0 800 330" style="width:100%;display:block;border-radius:12px"></svg></div>
-  <div class="card" id="cityPanel" style="margin-top:10px"><span class="note">👆 先点一栋楼</span></div>
-  <h2 style="margin-top:18px;font-size:18px">还没打完的「Boss」 <span class="note">（点卡片翻面）</span></h2>
-  <div class="chal" id="chal"></div>
+<!-- ===================== 3. 具体应用 ===================== -->
+<section id="s-apps">
+  <h2>具体应用 · 交互器件台</h2>
+  <p class="sub">点亮五个真实器件场景，上手调节参数，对比铜(I)卤化物与经典标杆的实测指标（已探索 <b id="litN">0</b>/5）。</p>
+  <div class="scene-grid" id="appGrid"></div>
+  <div class="card" id="appStage"></div>
 </section>
 
-<!-- ============ 图鉴 ============ -->
-<section id="s-dex">
-  <h2>样品图鉴</h2>
-  <p class="sub">在工坊里合成出来的真实材料会收进这里。没解锁的只给提示。</p>
-  <div class="dex" id="dex"></div>
-  <details style="margin-top:18px" class="card"><summary style="cursor:pointer">📚 参考文献（游戏里所有具体数字的出处）</summary><ol id="refs" class="ref" style="padding-left:20px"></ol></details>
-  <p style="text-align:center;margin-top:14px"><button class="btn ghost" id="resetBtn">重新开始（清空进度）</button></p>
+<!-- ===================== 4. AI × 发光 ===================== -->
+<section id="s-ai">
+  <h2>AI × 发光材料 · 前沿融合案例</h2>
+  <p class="sub">从机器学习发现新闪烁体、机器人闭环合成，到铜卤人工突触与深度学习彩色 X 光成像——四组已发表案例，全部可上手玩。</p>
+  <div class="scene-grid" id="aiGrid"></div>
+  <div class="card" id="aiStage"></div>
 </section>
-<div class="foot">铜光工坊 v3 · 纯前端单页，无外部依赖 · 动画为示意，数字均附文献</div>
+
+<!-- ===================== 5. 图鉴对比 ===================== -->
+<section id="s-dex">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+    <div>
+      <h2 style="margin:0">材料图鉴 & 光谱对比</h2>
+      <p class="sub" style="margin:2px 0 0">点任意已解锁卡片即可叠加光谱对比（最多 3 种），直观对比宽带 STE 与窄带经典标杆。</p>
+    </div>
+    <div class="seg" id="dexSeg">
+      <button data-f="all" class="on">全部 (20)</button>
+      <button data-f="cu">铜(I)卤化物 (14)</button>
+      <button data-f="cl">经典材料 (6)</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <span class="lbl" style="margin:0">多样品叠加光谱仪</span>
+      <div class="chips">
+        <button class="btn ghost sm" id="cmpPreset1">预设对比：Cs₃Cu₂I₅ vs CsPbBr₃ vs YAG:Ce</button>
+        <button class="btn ghost sm" id="cmpClear">清空对比</button>
+      </div>
+    </div>
+    <canvas id="cmpCv" height="135"></canvas>
+    <div class="kv-row" id="cmpLegend"></div>
+  </div>
+
+  <div class="dex" id="dex"></div>
+
+  <details class="card" style="margin-top:16px">
+    <summary style="cursor:pointer;font-weight:600;font-size:14px">📚 全部核验参考文献（37 篇 · DOI 经 Crossref 核对）</summary>
+    <ol class="refs" id="refs"></ol>
+  </details>
+  <p style="text-align:center;margin-top:14px"><button class="btn ghost sm" id="resetBtn">清空存档重新探索</button></p>
+</section>
+
+<div class="foot">铜光工坊 v4 · 纯前端单文件 · 简白/简黑自适应深色模式 · 动画为示意，具体数字均附核验 DOI</div>
 </main>
 <div class="toast" id="toast"></div>
+
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-/* ===================== 文献（DOI 已经 Crossref 核对） ===================== */
+
+/* ===================== 1. 文献库（全部 37 篇经 Crossref API 核验） ===================== */
 const REFS={
  jun18:{c:"Jun T. 等. Lead-Free Highly Efficient Blue-Emitting Cs₃Cu₂I₅ with 0D Electronic Structure. Adv. Mater. 2018, 30, 1804547",d:"10.1002/adma.201804547"},
- cm20a:{c:"Photophysics in Cs₃Cu₂X₅ (X = Cl, Br, or I): Highly Luminescent Self-Trapped Excitons from Local Structure Symmetrization. Chem. Mater. 2020, 32, 3462–3468",d:"10.1021/acs.chemmater.9b05321"},
- cm20b:{c:"Room Temperature Synthesis of Stable, Printable Cs₃Cu₂X₅ (X = I, Br/I, Br, Br/Cl, Cl) Colloidal Nanocrystals with Near-Unity Quantum Yield Green Emitters (X = Cl). Chem. Mater. 2020, 32, 5515–5524",d:"10.1021/acs.chemmater.0c00280"},
- smll19:{c:"0D Cs₃Cu₂X₅ (X = I, Br, and Cl) Nanocrystals: Colloidal Syntheses and Optical Properties. Small 2020, 16, 1905226",d:"10.1002/smll.201905226"},
- ami21:{c:"Non-Hygroscopic, Self-Absorption Free, and Efficient 1D CsCu₂I₃ Perovskite Single Crystal for Radiation Detection. ACS Appl. Mater. Interfaces 2021, 13, 12198–12202",d:"10.1021/acsami.0c22505"},
- cm23:{c:"Scintillation and Optical Characterization of CsCu₂I₃ Single Crystals from 10 to 400 K. Chem. Mater. 2023, 35, 9623–9631",d:"10.1021/acs.chemmater.3c01810"},
- nano20:{c:"Stable Yellow Light-Emitting Devices Based on Ternary Copper Halides with Broadband Emissive Self-Trapped Excitons. ACS Nano 2020, 14, 4475–4486",d:"10.1021/acsnano.9b10148"},
+ cm20a:{c:"Lian L. 等. Photophysics in Cs₃Cu₂X₅ (X = Cl, Br, or I): Highly Luminescent Self-Trapped Excitons from Local Structure Symmetrization. Chem. Mater. 2020, 32, 3462–3468",d:"10.1021/acs.chemmater.9b05321"},
+ cm20b:{c:"Li Y. 等. Room Temperature Synthesis of Stable, Printable Cs₃Cu₂X₅ Colloidal Nanocrystals with Near-Unity Quantum Yield Green Emitters (X = Cl). Chem. Mater. 2020, 32, 5515–5524",d:"10.1021/acs.chemmater.0c00280"},
+ smll19:{c:"Luo Z. 等. 0D Cs₃Cu₂X₅ (X = I, Br, and Cl) Nanocrystals: Colloidal Syntheses and Optical Properties. Small 2020, 16, 1905226",d:"10.1002/smll.201905226"},
+ adom22:{c:"Li N. 等. Flexible, High Scintillation Yield Cs₃Cu₂I₅ Film Made of Ball-Milled Powder for High Spatial Resolution X-Ray Imaging. Adv. Opt. Mater. 2022, 10, 2102232",d:"10.1002/adom.202102232"},
+ advs20:{c:"Lian L. 等. Efficient and Reabsorption-Free Radioluminescence in Cs₃Cu₂I₅ Nanocrystals with Self-Trapped Excitons. Adv. Sci. 2020, 7, 2000195",d:"10.1002/advs.202000195"},
+ nima21:{c:"Stand L. 等. Crystal growth and scintillation properties of pure and Tl-doped Cs₃Cu₂I₅. Nucl. Instrum. Methods Phys. Res. A 2021, 991, 164963",d:"10.1016/j.nima.2020.164963"},
+ ami21:{c:"Cheng S. 等. Non-Hygroscopic, Self-Absorption Free, and Efficient 1D CsCu₂I₃ Perovskite Single Crystal for Radiation Detection. ACS Appl. Mater. Interfaces 2021, 13, 12198–12202",d:"10.1021/acsami.0c22505"},
+ cm23:{c:"van Blaaderen J. 等. Scintillation and Optical Characterization of CsCu₂I₃ Single Crystals from 10 to 400 K. Chem. Mater. 2023, 35, 9623–9631",d:"10.1021/acs.chemmater.3c01810"},
+ nano20:{c:"Ma Z. 等. Stable Yellow Light-Emitting Devices Based on Ternary Copper Halides with Broadband Emissive Self-Trapped Excitons. ACS Nano 2020, 14, 4475–4486",d:"10.1021/acsnano.9b10148"},
  jmcc26:{c:"Wang B. 等. Efficient and stable deep-blue emission from lead-free (TEA)₂Cu₂Br₄ for white LEDs. J. Mater. Chem. C 2026, 14, 2928–2935",d:"10.1039/d5tc04024h"},
- li26:{c:"Li Y. 等. Tunable broadband luminescence in lead-free hybrid copper halides. J. Energy Chem. 2026, 114, 362–369（读的是 OSTI 公开的作者接受稿）",d:"10.1016/j.jechem.2025.10.026"},
- lam25:{c:"Li D. 等. Large-area, high-resolution, flexible X-ray scintillator film based on a novel 0D hybrid cuprous halide. Light: Adv. Manuf. 2025, 6",d:"10.37188/lam.2025.044"},
- ic26:{c:"Zhou W. 等. Zero-Dimensional Hybrid Cuprous Iodide Clusters for X-ray Imaging. Inorg. Chem. 2026, 65, 1593–1600（及其 SI 表 S2）",d:"10.1021/acs.inorgchem.5c05228"},
+ li26:{c:"Li Y. 等. Tunable broadband luminescence in lead-free hybrid copper halides. J. Energy Chem. 2026, 114, 362–369",d:"10.1016/j.jechem.2025.10.026"},
+ lam25:{c:"Li D. 等. Large-area, high-resolution, flexible X-ray scintillator film based on a novel 0D hybrid cuprous halide. Light: Adv. Manuf. 2025, 6, 44",d:"10.37188/lam.2025.044"},
+ ic26:{c:"Zhou W. 等. Zero-Dimensional Hybrid Cuprous Iodide Clusters for X-ray Imaging. Inorg. Chem. 2026, 65, 1593–1600",d:"10.1021/acs.inorgchem.5c05228"},
  afm25:{c:"Zeng H. 等. Chiral Copper(I) Iodide Cluster Hybrids Enabling Highly Efficient Circularly Polarized Electroluminescence. Adv. Funct. Mater. 2025, 35, 2424704",d:"10.1002/adfm.202424704"},
- adma24:{c:"Lin S. 等. Efficient Large-Area (81 cm²) Ternary Copper Halides Light-Emitting Diodes with External Quantum Efficiency Exceeding 13% via Host-Guest Strategy. Adv. Mater. 2024, 36, 2313570",d:"10.1002/adma.202313570"},
+ adma24:{c:"Lin S. 等. Efficient Large-Area (81 cm²) Ternary Copper Halides Light-Emitting Diodes with EQE Exceeding 13% via Host-Guest Strategy. Adv. Mater. 2024, 36, 2313570",d:"10.1002/adma.202313570"},
  adom24:{c:"Li H. 等. Ligand Detachment—New Insight into the Mechanochromic Luminescence Mechanism of Copper Iodide Complexes with TADF. Adv. Opt. Mater. 2024, 12, 2400364",d:"10.1002/adom.202400364"},
- cc24:{c:"Liu X. 等. Solvent-induced structural regulation and luminescence switching of hybrid copper(I) halides for encryption and anti-counterfeiting applications. Chem. Commun. 2024, 60, 9034–9037",d:"10.1039/d4cc03540b"},
+ cc24:{c:"Liu X. 等. Solvent-induced structural regulation and luminescence switching of hybrid copper(I) halides for encryption and anti-counterfeiting. Chem. Commun. 2024, 60, 9034–9037",d:"10.1039/d4cc03540b"},
  perr11:{c:"Perruchas S. 等. Thermochromic Luminescence of Copper Iodide Clusters: The Case of Phosphine Ligands. Inorg. Chem. 2011, 50, 10682–10692",d:"10.1021/ic201128a"},
- anm23:{c:"Enhancing the Green Luminescence Efficiency and Stability of Cs₃Cu₂Cl₅ Nanocrystals by Na⁺ Substitutional Doping. ACS Appl. Nano Mater. 2023, 6, 22104–22116",d:"10.1021/acsanm.3c04311"},
- chemsci23:{c:"Zhou S. 等. Photophysical studies for Cu(I)-based halides: broad excitation bands and highly efficient single-component warm white-light-emitting diodes. Chem. Sci. 2023, 14, 5415–5424",d:"10.1039/d3sc01762a"}
+ anm23:{c:"Zhao S. 等. Enhancing the Green Luminescence Efficiency and Stability of Cs₃Cu₂Cl₅ Nanocrystals by Na⁺ Substitutional Doping. ACS Appl. Nano Mater. 2023, 6, 22104–22116",d:"10.1021/acsanm.3c04311"},
+ chemsci23:{c:"Zhou S. 等. Photophysical studies for Cu(I)-based halides: broad excitation bands and highly efficient single-component warm white-light-emitting diodes. Chem. Sci. 2023, 14, 5415–5424",d:"10.1039/d3sc01762a"},
+ blasse67:{c:"Blasse G., Bril A. A New Phosphor for Flying-Spot Cathode-Ray Tubes for Color Television: Yellow-Emitting Y₃Al₅O₁₂–Ce³⁺. Appl. Phys. Lett. 1967, 11, 53–55",d:"10.1063/1.1755025"},
+ bach09:{c:"Bachmann V., Ronda C., Meijerink A. Temperature Quenching of Yellow Ce³⁺ Luminescence in YAG:Ce. Chem. Mater. 2009, 21, 2077–2084",d:"10.1021/cm8030768"},
+ naka94:{c:"Nakamura S. 等. Candela-class high-brightness InGaN/AlGaN double-heterostructure blue-light-emitting diodes. Appl. Phys. Lett. 1994, 64, 1687–1689",d:"10.1063/1.111832"},
+ prot15:{c:"Protesescu L. 等. Nanocrystals of Cesium Lead Halide Perovskites (CsPbX₃): Novel Optoelectronic Materials Showing Bright Emission with Wide Color Gamut. Nano Lett. 2015, 15, 3692–3696",d:"10.1021/nl5048779"},
+ hines96:{c:"Hines M., Guyot-Sionnest P. Synthesis and Characterization of Strongly Luminescing ZnS-Capped CdSe Nanocrystals. J. Phys. Chem. 1996, 100, 468–471",d:"10.1021/jp9530562"},
+ dabb97:{c:"Dabbousi B. 等. (CdSe)ZnS Core–Shell Quantum Dots: Synthesis and Characterization of a Size Series of Highly Luminescent Nanocrystallites. J. Phys. Chem. B 1997, 101, 9463–9475",d:"10.1021/jp971091y"},
+ matsu96:{c:"Matsuzawa T. 等. A New Long Phosphorescent Phosphor with High Brightness, SrAl₂O₄:Eu²⁺,Dy³⁺. J. Electrochem. Soc. 1996, 143, 2670–2673",d:"10.1149/1.1837067"},
+ uoyama12:{c:"Uoyama H. 等. Highly efficient organic light-emitting diodes from delayed fluorescence (4CzIPN). Nature 2012, 492, 234–238",d:"10.1038/nature11687"},
+ baldo99:{c:"Baldo M. 等. Very high-efficiency green organic light-emitting devices based on electrophosphorescence [Ir(ppy)₃]. Appl. Phys. Lett. 1999, 75, 4–6",d:"10.1063/1.124258"},
+ anie25:{c:"Wang Y. 等. Machine Learning-Guided Discovery of Copper(I)-Iodide Cluster Scintillators for Efficient X-ray Luminescence Imaging. Angew. Chem. Int. Ed. 2025, 64, e202413672",d:"10.1002/anie.202413672"},
+ nr24:{c:"Sadeghi S. 等. Autonomous nanomanufacturing of lead-free metal halide perovskite nanocrystals using a self-driving fluidic lab. Nanoscale 2024, 16, 580–591",d:"10.1039/d3nr05034c"},
+ dd25:{c:"Sadeghi S. 等. A self-driving fluidic lab for data-driven synthesis of lead-free perovskite nanocrystals. Digital Discovery 2025, 4, 1722–1733",d:"10.1039/d5dd00062a"},
+ nc25:{c:"Xu J. 等. Autonomous multi-robot synthesis and optimization of metal halide perovskite nanocrystals (Rainbow). Nat. Commun. 2025, 16, 7841",d:"10.1038/s41467-025-63209-4"},
+ nl22:{c:"Kwak K. 等. Ambient Stable All Inorganic CsCu₂I₃ Artificial Synapses for Neurocomputing. Nano Lett. 2022, 22, 6010–6017",d:"10.1021/acs.nanolett.2c01272"},
+ ifm25:{c:"Wang H. 等. Deep learning–driven chromatic X-ray imaging based on multicolor halide scintillation film stacks for quantitative densitometry. Inf. Funct. Mater. 2025, 2, 335–345",d:"10.1002/ifm2.70009"},
+ zhuo18:{c:"Zhuo Y. 等. Identifying an efficient, thermally robust inorganic phosphor host via machine learning (NaBaB₉O₁₅:Eu²⁺). Nat. Commun. 2018, 9, 4377",d:"10.1038/s41467-018-06625-z"}
 };
 const RK=Object.keys(REFS);
-const cite=(...ks)=>ks.map(k=>`<a href="https://doi.org/${REFS[k].d}" target="_blank" rel="noopener" title="${REFS[k].c.replace(/"/g,'')}">[${RK.indexOf(k)+1}]</a>`).join("");
+const cite=(...ks)=>ks.map(k=>`<a class="cite" href="https://doi.org/${REFS[k].d}" target="_blank" rel="noopener" title="${REFS[k].c.replace(/"/g,'')}">[${RK.indexOf(k)+1}]</a>`).join("");
 
-/* ===================== 积木 ===================== */
-const AS=[
- {k:"cs",n:"Cs⁺",s:"铯离子·全无机"},
- {k:"tea",n:"TEA⁺",s:"四乙基铵"},
- {k:"ha",n:"HA⁺",s:"正己铵"},
- {k:"oa",n:"OA⁺",s:"正辛铵"},
- {k:"mtp",n:"MTP⁺",s:"甲基三苯基鏻"},
- {k:"popy",n:"4-popy",s:"苯氧基吡啶·配体"}];
-const XS=[{k:"Cl",n:"Cl",s:"氯"},{k:"Br",n:"Br",s:"溴"},{k:"I",n:"I",s:"碘"}];
-const CS=[{k:"mono",n:"孤立四面体",s:"[CuX₄]"},{k:"dimer",n:"二聚体",s:"Cu₂"},{k:"tetra",n:"四核簇",s:"Cu₄"},{k:"chain",n:"一维链",s:"1D"}];
+/* ===================== 2. 主题（简白 / 简黑 / 自动） ===================== */
+const THEMES=["auto","light","dark"];
+let themeMode="auto";try{themeMode=localStorage.getItem("cuGlow_theme")||"auto"}catch(e){}
+function isDark(){
+  if(themeMode==="dark")return true;
+  if(themeMode==="light")return false;
+  return window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme",themeMode);
+  $("themeBtn").textContent={auto:"◐ 自动",light:"☀ 简白",dark:"☾ 简黑"}[themeMode];
+  try{localStorage.setItem("cuGlow_theme",themeMode)}catch(e){}
+  if(typeof redrawStatic==="function")redrawStatic();
+}
+$("themeBtn").onclick=()=>{themeMode=THEMES[(THEMES.indexOf(themeMode)+1)%3];applyTheme()};
+window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(themeMode==="auto"&&typeof redrawStatic==="function")redrawStatic()});
+const tc=()=>isDark()?{bg:"#101014",dark:"#060609",ink:"#f4f4f5",ink2:"#a1a1aa",mute:"#71717a",line:"#2c2c34",glass:"#8c92a4",acc:"#e0a458"}:{bg:"#f3f3f6",dark:"#0b0c12",ink:"#111113",ink2:"#52525b",mute:"#8e8e93",line:"#d4d4d8",glass:"#5c6270",acc:"#b5631e"};
 
-/* ===================== 真实样品（数字均来自文献；flag=峰位为示意） ===================== */
-const MATS=[
- {id:"cs3cu2i5",A:"cs",X:"I",C:"dimer",f:"Cs₃Cu₂I₅",st:"0D：[Cu₂I₅]³⁻ 二聚体被 Cs⁺ 隔开",pk:[445],fw:null,q:0.9,qt:"≈90%（单晶）/≈60%（薄膜）",
-  facts:["蓝光峰约 445 nm，无铅、在空气里稳定","激子结合能约 490 meV，约为室温热能（≈26 meV）的近 20 倍，激子很难被热拆散"],r:["jun18"]},
- {id:"cs3cu2br5",A:"cs",X:"Br",C:"dimer",f:"Cs₃Cu₂Br₅",st:"0D：与 Cs₃Cu₂I₅ 同一家族",pk:[470],flag:true,fw:null,q:0.2,qt:"纳米晶约 20%",
-  facts:["颜色介于氯版（绿）和碘版（蓝）之间；家族整体覆盖约 440–530 nm","同一家族里溴版效率最低"],r:["cm20b","smll19"]},
- {id:"cs3cu2cl5",A:"cs",X:"Cl",C:"dimer",f:"Cs₃Cu₂Cl₅",st:"0D：与 Cs₃Cu₂I₅ 同一家族",pk:[520],fw:null,q:0.92,qt:"＞90%",
-  facts:["绿光峰约 520 nm","反直觉：卤素从 I→Br→Cl，发光反而红移，和铅卤钙钛矿正好相反","短板：Cu⁺ 容易被氧化成 Cu²⁺，是它稳定性的主要瓶颈之一"],r:["cm20a","cm20b","anm23"]},
- {id:"cscu2i3",A:"cs",X:"I",C:"chain",f:"CsCu₂I₃",st:"1D：共棱 [CuI₄] 四面体连成链，链之间夹着 Cs⁺",pk:[570],fw:null,q:null,qt:"未收录",
-  facts:["黄光峰约 570 nm；斯托克斯位移 1.54 eV，几乎不吸收自己发的光","室温下发光已被热猝灭约一半，降温能更亮","做成过黄光 LED（2020 年，外量子效率 0.17%）"],r:["ami21","cm23","nano20"]},
- {id:"tea",A:"tea",X:"Br",C:"dimer",f:"(TEA)₂Cu₂Br₄",st:"0D：[Cu₂Br₄]²⁻ 二聚体被有机阳离子隔开",pk:[455],flag:true,fw:null,q:0.98,qt:"98%",
-  facts:["深蓝光（游戏里的峰位为示意）","斯托克斯位移 166 nm","当蓝色荧光粉做白光 LED，20 天后电致发光强度还剩 93.8%"],r:["jmcc26"]},
- {id:"oa_br",A:"oa",X:"Br",C:"mono",f:"(OA)₄CuBr₅",st:"0D：孤立 [CuBr₄]³⁻ 四面体 + 游离 Br⁻",pk:[587],fw:107,q:0.002,qt:"约 0.2%（室温）",
-  facts:["黄光峰 587 nm，半峰宽约 107 nm","颜色好看，但室温量子产率只有约 0.2%：绝大部分激子没发光就回到了基态"],r:["li26"]},
- {id:"oa_i",A:"oa",X:"I",C:"mono",f:"(OA)₄CuI₅",st:"0D：推测与溴版次相同构（单晶结构未解出）",pk:[493,616],fw:null,q:0.002,qt:"约 0.2%（室温）",
-  facts:["单一材料双峰发光（493 nm + 616 nm），色坐标 (0.38, 0.38) 暖白光","同样很暗：室温量子产率约 0.2%"],r:["li26"]},
- {id:"ha_i",A:"ha",X:"I",C:"dimer",f:"(HA)₂CuI₃",st:"0D：[Cu₂I₆]⁴⁻ 共棱二聚体被正己铵隔开",pk:[573],fw:null,q:0.002,qt:"约 0.2%（室温）",
-  facts:["宽带黄光，峰 573 nm","无色片状晶体，用 HI + H₃PO₂ 热溶液降温长出来（H₃PO₂ 防止 Cu⁺ 被氧化）"],r:["li26"]},
- {id:"mtp",A:"mtp",X:"I",C:"tetra",f:"(MTP)₂Cu₄I₆",st:"0D：[Cu₄I₆]²⁻ 簇被 MTP⁺ 隔开",pk:[618],fw:209,q:0.999,qt:"99.9%",
-  facts:["峰 618 nm 的宽带发光，斯托克斯位移 185 nm","X 射线光产额 43,800 光子/MeV；做成柔性膜，成像分辨率 10.2 lp/mm"],r:["lam25"],ly:43800},
- {id:"popy2",A:"popy",X:"I",C:"dimer",f:"(4-popy)₄Cu₂I₂",st:"0D：[Cu₂I₂] 菱形二聚体，铜直接和吡啶配位",pk:[466],fw:null,q:0.99,qt:"99.0%",
-  facts:["蓝光峰 466 nm","X 射线光产额 23,000 光子/MeV"],r:["ic26"],ly:23000},
- {id:"popy4",A:"popy",X:"I",C:"tetra",f:"(4-popy)₄Cu₄I₄",st:"0D：[Cu₄I₄] 立方烷簇，铜直接和吡啶配位",pk:[580],fw:null,q:0.961,qt:"96.1%",
-  facts:["同一种配体，换成立方烷核：峰移到 580 nm（黄）","骨架更致密、含碘更多，X 射线光产额 52,000 光子/MeV，柔性膜分辨率 20 lp/mm"],r:["ic26"],ly:52000}
-];
-const MBY={};MATS.forEach(m=>MBY[m.A+"|"+m.X+"|"+m.C]=m);
-const MID={};MATS.forEach(m=>MID[m.id]=m);
-
-/* ===================== 颜色：光谱 → CIE → sRGB ===================== */
+/* ===================== 3. 光谱 → CIE → sRGB ===================== */
 function g3(l,m,s1,s2){const s=l<m?s1:s2;return Math.exp(-0.5*((l-m)/s)**2)}
 function cmf(l){return[1.056*g3(l,599.8,37.9,31)+0.362*g3(l,442,16,26.7)-0.065*g3(l,501.1,20.4,26.2),
  0.821*g3(l,568.8,46.9,40.5)+0.286*g3(l,530.9,16.3,31.1),1.217*g3(l,437,11.8,36)+0.681*g3(l,459,26,13.8)]}
-function specOf(m,w){w=w||1;const fw=m.fw||100,sg=fw/2.355;return l=>m.pk.reduce((a,p)=>a+w*Math.exp(-0.5*((l-p)/sg)**2),0)/m.pk.length}
+function specOf(m,w){w=w||1;const fw=m.fw||92,sg=fw/2.355;return l=>m.pk.reduce((a,p)=>a+w*Math.exp(-0.5*((l-p)/sg)**2),0)/m.pk.length}
 function specColor(fn){let X=0,Y=0,Z=0;for(let l=380;l<=780;l+=2){const v=fn(l),c=cmf(l);X+=v*c[0];Y+=v*c[1];Z+=v*c[2]}
  const S=X+Y+Z||1;const x=X/S,y=Y/S;
  let r=3.2406*X-1.5372*Y-0.4986*Z,g=-0.9689*X+1.8758*Y+0.0415*Z,b=0.0557*X-0.2040*Y+1.0570*Z;
@@ -257,382 +423,1235 @@ function specColor(fn){let X=0,Y=0,Z=0;for(let l=380;l<=780;l+=2){const v=fn(l),
  return{rgb:[gm(r),gm(g),gm(b)],x,y}}
 const wlColor=nm=>specColor(l=>Math.exp(-0.5*((l-nm)/12)**2)).rgb;
 const rgbs=(c,a)=>a==null?`rgb(${c[0]},${c[1]},${c[2]})`:`rgba(${c[0]},${c[1]},${c[2]},${a})`;
-MATS.forEach(m=>{m.col=specColor(specOf(m))});
 
-/* ===================== 存档 ===================== */
-const SKEY="cuGlow_v3";
-let S={dex:{},ord:0,done:{},city:{},stars:0};
+/* ===================== 4. 原料、工艺与 20 种真实样品 ===================== */
+const METHODS=[
+ {k:"cool",ic:"🔥",n:"酸热降温",s:"HX + H₃PO₂ 结晶"},
+ {k:"rt",ic:"💧",n:"室温液相",s:"反溶剂 / 配位慢挥发"},
+ {k:"mill",ic:"⚙️",n:"机械球磨",s:"无溶剂研磨 / 力化学"},
+ {k:"hot",ic:"💉",n:"热注入胶体",s:"惰气油胺纳米晶"},
+ {k:"melt",ic:"🌋",n:"高温烧结/熔体",s:"固相反应 / Bridgman"}
+];
+const RACKS={
+ cu:{
+  src:[
+   {k:"cui",n:"CuI",s:"碘化亚铜"},
+   {k:"cubr",n:"CuBr",s:"溴化亚铜"},
+   {k:"cucl",n:"CuCl",s:"氯化亚铜"}
+  ],
+  lig:[
+   {k:"cs",n:"CsX",s:"铯盐（选配比/掺杂）",ratios:[{k:"32",n:"富 Cs (3:2)"},{k:"12",n:"富 Cu (1:2)"},{k:"tl",n:"3:2 + 0.5% TlI"}]},
+   {k:"tea",n:"TEABr",s:"四乙基溴化铵"},
+   {k:"mtp",n:"MTP-I",s:"甲基三苯基碘化鏻"},
+   {k:"popy",n:"4-popy",s:"苯氧基吡啶",ratios:[{k:"12",n:"Cu:L = 1:2"},{k:"11",n:"Cu:L = 1:1"}]},
+   {k:"dmpz",n:"dmpz",s:"二甲基吡嗪"},
+   {k:"oa",n:"OA⁺",s:"正辛铵长链"},
+   {k:"chiral",n:"手性双膦",s:"R/S 手性配体"}
+  ]
+ },
+ cl:{
+  src:[
+   {k:"yag_s",n:"Y₂O₃ + Al₂O₃",s:"钇铝氧化物"},
+   {k:"sao_s",n:"SrCO₃ + Al₂O₃",s:"锶铝碳酸/氧化物"},
+   {k:"pbbr",n:"PbBr₂",s:"溴化铅（含铅）"},
+   {k:"cdse",n:"CdO + Se",s:"镉硒前驱体"},
+   {k:"ipn",n:"四氟间苯二甲腈",s:"吸电子受体"},
+   {k:"ircl",n:"IrCl₃",s:"三氯化铱"}
+  ],
+  lig:[
+   {k:"ce",n:"CeO₂",s:"稀土 Ce³⁺ 激活剂"},
+   {k:"eudy",n:"Eu₂O₃ + Dy₂O₃",s:"发光中心 + 陷阱"},
+   {k:"cs_oa",n:"Cs₂CO₃",s:"油酸/油胺配体"},
+   {k:"zns",n:"ZnS 钝化壳",s:"高带隙包覆层"},
+   {k:"cz",n:"咔唑",s:"给电子供体"},
+   {k:"ppy",n:"2-苯基吡啶",s:"螯合配体"}
+  ]
+ }
+};
+
+const MATS=[
+ /* --- 14 铜(I)卤化物 --- */
+ {id:"cs3cu2i5",cat:"cu",src:"cui",lig:"cs",rat:"32",meth:["cool","rt","hot"],f:"Cs₃Cu₂I₅",tag:"0D 蓝光标杆",shape:"hex",
+  pk:[445],fw:85,q:0.90,qt:"≈90%（单晶）",ly:79279,
+  sum:"孤立 [Cu₂I₅]³⁻ 二聚体，激子结合能 ≈490 meV；热溶液降温长单晶（≈90%），反溶剂/胶体合成纳米晶（InI₃ 辅助 73.7%，光产额 ≈79,279 光子/MeV）。",
+  pills:["445 nm","E_b ≈490 meV","PLQY ≈90%"],r:["jun18","advs20"]},
+ {id:"cs3cu2i5_bm",cat:"cu",src:"cui",lig:"cs",rat:"32",meth:["mill"],f:"Cs₃Cu₂I₅（球磨粉）",tag:"无溶剂量产",shape:"powder",
+  pk:[445],fw:80,q:0.745,qt:"74.5%（膜 >90%）",
+  sum:"同原料改用无溶剂机械球磨：直接量产蓝光闪烁粉（FWHM 80 nm），复合 PDMS 柔性膜 PLQY >90%、X 射线成像 6.8 lp/mm。",
+  pills:["445 nm","FWHM 80 nm","膜 >90%","6.8 lp/mm"],r:["adom22"]},
+ {id:"cs3cu2i5_tl",cat:"cu",src:"cui",lig:"cs",rat:"tl",meth:["melt"],f:"Cs₃Cu₂I₅:Tl",tag:"超高光产额闪烁晶",shape:"hex",
+  pk:[500],fw:115,q:0.92,qt:"高光产额",ly:98200,
+  sum:"0.5 mol% Tl 掺杂 + Bridgman 熔体法生长：发光移至 500 nm，光产额跃升至 98,200 光子/MeV（662 keV 能量分辨率 3.3%）。",
+  pills:["500 nm","98,200 ph/MeV","ER 3.3%"],r:["nima21"]},
+ {id:"cs3cu2cl5",cat:"cu",src:"cucl",lig:"cs",rat:"32",meth:["rt","hot"],f:"Cs₃Cu₂Cl₅",tag:"反常绿光",shape:"hex",
+  pk:[520],fw:95,q:0.95,qt:"≈100%（>90%）",
+  sum:"室温反溶剂/热注入即得 <10 nm 纳米晶：Cl→I 发光反而蓝移，与铅钙钛矿相反；短板是 Cu⁺ 易氧化（Na⁺ 掺杂可改善）。",
+  pills:["520 nm","PLQY ≈100%","反常蓝移"],r:["cm20a","cm20b","anm23"]},
+ {id:"cs3cu2br5",cat:"cu",src:"cubr",lig:"cs",rat:"32",meth:["rt","hot"],f:"Cs₃Cu₂Br₅",tag:"同族最低效率",shape:"hex",
+  pk:[470],flag:true,fw:95,q:0.20,qt:"≈20%",
+  sum:"Cs₃Cu₂X₅ 家族整体覆盖 440–530 nm，但溴版纳米晶量子产率仅约 20%，显著低于氯版与碘版。",
+  pills:["示意蓝绿","PLQY ≈20%"],r:["cm20b","smll19"]},
+ {id:"cscu2i3",cat:"cu",src:"cui",lig:"cs",rat:"12",meth:["cool","rt"],f:"CsCu₂I₃",tag:"1D 链 · 突触/闪烁",shape:"chain",
+  pk:[570],fw:115,q:null,qt:"室温热猝灭约半",ly:36000,
+  sum:"富 Cu 投料形成 1D 共棱链：570 nm 黄光，Stokes 位移 1.54 eV 零自吸收；200 K 光产额 60,000（300 K 约 36,000）；还做成空气稳定 160 天的人工突触。",
+  pills:["570 nm","Stokes 1.54 eV","36k→60k ph/MeV"],r:["ami21","cm23","nano20","nl22"]},
+ {id:"tea",cat:"cu",src:"cubr",lig:"tea",rat:null,meth:["rt","cool"],f:"(TEA)₂Cu₂Br₄",tag:"稳定深蓝粉",shape:"hex",
+  pk:[452],flag:true,fw:80,q:0.98,qt:"98%",
+  sum:"室温溶液结晶得 0D [Cu₂Br₄]²⁻：PLQY 98%，Stokes 位移 166 nm；做白光 LED 蓝粉，20 天后电致发光强度仍保持 93.8%。",
+  pills:["深蓝(示意)","PLQY 98%","20天 93.8%"],r:["jmcc26"]},
+ {id:"mtp",cat:"cu",src:"cui",lig:"mtp",rat:null,meth:["rt","cool"],f:"(MTP)₂Cu₄I₆",tag:"近 100% 柔膜",shape:"tetra",
+  pk:[618],fw:160,q:0.999,qt:"99.9%",ly:43800,
+  sum:"大体积 MTP⁺ 隔开 [Cu₄I₆]²⁻ 簇：618 nm 暖光，Stokes 185 nm，光产额 43,800 光子/MeV，检测限 37.6 nGy/s，响应 2.18 μs，PDMS 柔膜 10.2 lp/mm。",
+  pills:["618 nm","PLQY 99.9%","37.6 nGy/s","10.2 lp/mm"],r:["lam25"]},
+ {id:"popy2",cat:"cu",src:"cui",lig:"popy",rat:"12",meth:["rt"],f:"(4-popy)₄Cu₂I₂",tag:"0D 菱形二聚体",shape:"hex",
+  pk:[466],fw:90,q:0.99,qt:"99.0%",ly:23000,
+  sum:"室温乙腈中富配体（Cu:L=1:2）慢挥发自组装出 [Cu₂I₂] 蓝光二聚体：PLQY 99.0%，X 射线光产额 23,000 光子/MeV。",
+  pills:["466 nm","PLQY 99.0%","23,000 ph/MeV"],r:["ic26"]},
+ {id:"popy4",cat:"cu",src:"cui",lig:"popy",rat:"11",meth:["rt"],f:"(4-popy)₄Cu₄I₄",tag:"0D 立方烷四核",shape:"tetra",
+  pk:[580],fw:105,q:0.961,qt:"96.1%",ly:52000,
+  sum:"同一配体改等比投料（Cu:L=1:1）即成致密 [Cu₄I₄] 立方烷：黄光 580 nm，光产额跃至 52,000 光子/MeV，检测限 167 nGy/s，PVA 柔膜 20 lp/mm。",
+  pills:["580 nm","52,000 ph/MeV","20 lp/mm"],r:["ic26"]},
+ {id:"dmpz1",cat:"cu",src:"cui",lig:"dmpz",rat:null,meth:["rt"],f:"CuI(dmpz)",tag:"1D 链 · TADF",shape:"chain",
+  pk:[545],flag:true,fw:85,q:0.75,qt:"示意高效率",
+  sum:"室温溶液配位得 1D 链黄绿光（含 TADF 机制）；只需在研钵里轻轻机械研磨，就会脱出半分子配体变成橙红光！",
+  pills:["黄绿(示意)","可研磨变色"],r:["adom24"]},
+ {id:"dmpz2",cat:"cu",src:"cui",lig:"dmpz",rat:null,meth:["mill"],f:"CuI(dmpz)₀.₅",tag:"研磨脱配体 · 2D",shape:"powder",
+  pk:[615],flag:true,fw:95,q:0.65,qt:"力致变色态",
+  sum:"机械力诱导部分 dmpz 配体脱出，1D 链坍缩为 2D 网络、Cu–Cu 键缩短、带隙收窄，发光由黄绿切换为橙红。",
+  pills:["橙红(示意)","1D→2D 相变"],r:["adom24"]},
+ {id:"oa_i",cat:"cu",src:"cui",lig:"oa",rat:null,meth:["cool"],f:"(OA)₄CuI₅",tag:"双峰暖白 · 低效",shape:"mono",
+  pk:[493,616],fw:95,q:0.002,qt:"≈0.2%（室温）",
+  sum:"HI+H₃PO₂ 热溶降温结晶：单相双峰（493+616 nm）暖白 CIE (0.38, 0.38)，但室温 PLQY 仅 ≈0.2%——直观说明「好看≠好用」。",
+  pills:["493+616 nm","CIE(0.38,0.38)","PLQY ≈0.2%"],r:["li26"]},
+ {id:"chiral_cu",cat:"cu",src:"cui",lig:"chiral",rat:null,meth:["rt"],f:"手性 Cu₂I₂ 簇",tag:"圆偏振电致发光",shape:"tetra",
+  pk:[567],fw:95,q:0.88,qt:"高效率 CPEL",
+  sum:"接上手性双膦配体后发出带旋向的圆偏振黄光（567 nm）：电致发光器件 EQE 达 20.5%，不对称因子 g_EL = 1.36×10⁻³。",
+  pills:["567 nm","EQE 20.5%","g_EL 1.36×10⁻³"],r:["afm25"]},
+
+ /* --- 6 经典发光材料 --- */
+ {id:"yag",cat:"cl",src:"yag_s",lig:"ce",rat:null,meth:["melt"],f:"YAG:Ce³⁺",tag:"经典 · 白光 LED 之王",shape:"hex",
+  pk:[550],fw:115,q:0.95,qt:">90%（商用标杆）",
+  sum:"高温固相烧结的石榴石黄粉：5d→4f 宽带 550 nm，衰减仅 70–80 ns，本征热淬灭温度 >700 K；与中村修二 450 nm InGaN 蓝光芯片共同点亮现代照明。",
+  pills:["550 nm","T_q >700 K","τ 70–80 ns"],r:["blasse67","bach09","naka94"]},
+ {id:"sao",cat:"cl",src:"sao_s",lig:"eudy",rat:null,meth:["melt"],f:"SrAl₂O₄:Eu²⁺,Dy³⁺",tag:"经典 · 长余辉夜光",shape:"powder",
+  pk:[520],fw:85,q:0.85,qt:"长余辉经典",afterglow:true,
+  sum:"高温还原烧结的绿色长余辉标杆（520 nm）：Dy³⁺ 构造深度恰到好处的陷阱，关灯后缓慢热释放载流子，持续亮数小时！试试关掉紫外灯看余辉。",
+  pills:["520 nm","陷阱长余辉","关灯续亮"],r:["matsu96"]},
+ {id:"cspbbr3",cat:"cl",src:"pbbr",lig:"cs_oa",rat:null,meth:["hot","rt"],f:"CsPbBr₃ 纳米晶",tag:"经典 · 铅卤钙钛矿",shape:"cube",
+  pk:[513],fw:20,q:0.90,qt:"高达 90%",
+  sum:"热注入胶体纳米立方体：超窄半峰宽（家族 12–42 nm，覆盖 410–700 nm，140% NTSC），辐射寿命 1–29 ns；高色纯度但含铅且存在自吸收。",
+  pills:["≈513 nm","FWHM 12–42 nm","140% NTSC","含铅"],r:["prot15"]},
+ {id:"cdse",cat:"cl",src:"cdse",lig:"zns",rat:null,meth:["hot"],f:"CdSe/ZnS 量子点",tag:"经典 · 2023 诺贝尔奖",shape:"dot",
+  pk:[555],fw:32,q:0.50,qt:"30–50%+（早期包壳）",qd:true,
+  sum:"两步热注入合成核壳量子点：ZnS 宽带隙壳钝化表面缺陷，粒径 2.3–5.5 nm 即可连续调色（FWHM ≤40 nm）。拖上方粒径滑块体验量子限域！",
+  pills:["2.3–5.5 nm 调色","FWHM ≤40 nm","量子限域"],r:["hines96","dabb97"]},
+ {id:"czipn",cat:"cl",src:"ipn",lig:"cz",rat:null,meth:["rt"],f:"4CzIPN",tag:"经典 · 有机 TADF",shape:"mono",
+  pk:[507],fw:72,q:0.94,qt:"≈94%（薄膜）",
+  sum:"2012 Nature 里程碑：纯有机无重金属分子，单重-三重态能隙 ΔE_ST 仅 0.08 eV，借热能反系间窜越收获全部激子，绿光 OLED EQE 达 19.3%。",
+  pills:["ΔE_ST 0.08 eV","EQE 19.3%","无重金属"],r:["uoyama12"]},
+ {id:"irppy3",cat:"cl",src:"ircl",lig:"ppy",rat:null,meth:["cool"],f:"Ir(ppy)₃",tag:"经典 · 磷光 OLED",shape:"tetra",
+  pk:[510],fw:65,q:0.90,qt:"高磷光效率",
+  sum:"1999 磷光 OLED 奠基分子：贵金属 Ir 的强自旋轨道耦合打破 25% 荧光自旋极限，磷光寿命 <1 μs，首代绿光器件峰值 EQE 达 8.0%。",
+  pills:["τ <1 μs","首代 EQE 8.0%","含贵金属 Ir"],r:["baldo99"]}
+];
+
+const MID={};MATS.forEach(m=>{m.col=specColor(specOf(m));MID[m.id]=m});
+
+/* ===================== 5. 存档与积分 ===================== */
+const SKEY="cuGlow_v4";
+let S={dex:{},ord:0,done:{},apps:{},ai:{},stars:0};
 try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.dex)S=Object.assign(S,o)}catch(e){}
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
-function toast(t){const e=document.getElementById("toast");e.innerHTML=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
-function addStar(n,why){S.stars+=n;save();updHUD();if(why)toast("⭐ +"+n+"　"+why)}
-function updHUD(){document.getElementById("stars").textContent=S.stars;document.getElementById("dexN").textContent=Object.keys(S.dex).length;document.getElementById("dexT").textContent=MATS.length}
-
-/* ===================== 画布工具 ===================== */
-function fitCv(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,h=+cv.getAttribute("height");
- const w=Math.max(200,r.width);if(cv._w!==w||cv._d!==d){cv._w=w;cv._d=d;cv.width=w*d;cv.height=h*d;cv.style.height=h+"px"}
- const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return{c,w,h}}
-function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgbs(col,a));g.addColorStop(1,rgbs(col,0));c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-function wave(c,x1,y1,x2,y2,col,ph,amp,lw){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;c.strokeStyle=col;c.lineWidth=lw||2;c.beginPath();
- for(let s=0;s<=L;s+=2){const o=Math.sin(s/7+ph)*(amp||5);c.lineTo(x1+ux*s-uy*o,y1+uy*s+ux*o)}c.stroke()}
-function drawSpec(cv,fn,opt){opt=opt||{};const{c,w,h}=fitCv(cv);c.clearRect(0,0,w,h);
- const L=38,R=w-10,T=8,B=h-22;
- for(let l=380;l<=780;l+=4){c.fillStyle=rgbs(wlColor(l),.18);c.fillRect(L+(l-380)/400*(R-L),B,(R-L)/100+1,6)}
- c.strokeStyle="#33405c";c.lineWidth=1;c.beginPath();c.moveTo(L,B);c.lineTo(R,B);c.stroke();
- c.fillStyle="#8f96a8";c.font="11px sans-serif";[400,500,600,700].forEach(l=>{c.fillText(l,L+(l-380)/400*(R-L)-10,h-4)});c.fillText("nm",R-16,h-4);
- c.save();c.translate(10,B);c.rotate(-Math.PI/2);c.fillText("强度",0,0);c.restore();
- if(!fn){c.fillStyle="#5d667c";c.fillText("发光光谱会显示在这里",L+10,T+40);return}
- let mx=0;for(let l=380;l<=780;l+=2)mx=Math.max(mx,fn(l));mx=mx||1;const sc=opt.scale==null?1:opt.scale;
- const grd=c.createLinearGradient(L,0,R,0);for(let l=380;l<=780;l+=20)grd.addColorStop((l-380)/400,rgbs(wlColor(l),.85));
- c.beginPath();c.moveTo(L,B);for(let l=380;l<=780;l+=2){c.lineTo(L+(l-380)/400*(R-L),B-(B-T)*fn(l)/mx*sc)}c.lineTo(R,B);c.closePath();c.fillStyle=grd;c.globalAlpha=.75;c.fill();c.globalAlpha=1;
- c.strokeStyle="#fff";c.lineWidth=1.2;c.beginPath();for(let l=380;l<=780;l+=2){const X=L+(l-380)/400*(R-L),Y=B-(B-T)*fn(l)/mx*sc;l===380?c.moveTo(X,Y):c.lineTo(X,Y)}c.stroke();
- if(opt.tag){c.fillStyle="#ffb35c";c.font="11px sans-serif";c.fillText(opt.tag,R-c.measureText(opt.tag).width-4,T+12)}}
-/* ===================== 合成工坊 ===================== */
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("on"),2500)}
+function addStar(n,why){S.stars+=n;save();updHUD();if(why)toast("⭐ +"+n+" · "+why)}
+function updHUD(){
+  $("stars").textContent=S.stars;
+  $("dexN").textContent=Object.keys(S.dex).length;
+  $("dexT").textContent=MATS.length;
+  $("litN").textContent=Object.keys(S.apps).length;
+}
 const has=id=>!!S.dex[id];
+
+/* ===================== 6. 画布基础工具 ===================== */
+function fitCv(cv){
+  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  const h=cv._h||(cv._h=+cv.getAttribute("height")||200);
+  const w=Math.max(180,Math.round(r.width)||300);
+  if(cv._w!==w||cv._d!==d){cv._w=w;cv._d=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+"px"}
+  const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return{c,w,h};
+}
+function glow(c,x,y,r,col,a){
+  if(a<=0.005||r<=1)return;
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,rgbs(col,a));g.addColorStop(1,rgbs(col,0));
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+}
+function wave(c,x1,y1,x2,y2,col,ph,amp,lw){
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<2)return;
+  const ux=dx/L,uy=dy/L;c.strokeStyle=col;c.lineWidth=lw||2;c.beginPath();
+  for(let s=0;s<=L;s+=2){const o=Math.sin(s/6.5+ph)*(amp||4.5);const px=x1+ux*s-uy*o,py=y1+uy*s+ux*o;s===0?c.moveTo(px,py):c.lineTo(px,py)}
+  c.stroke();
+}
+function drawSpec(cv,series,opt){
+  opt=opt||{};const{c,w,h}=fitCv(cv),T=tc();c.clearRect(0,0,w,h);
+  const L=34,R=w-12,Top=10,B=h-22;
+  for(let l=380;l<=780;l+=4){c.fillStyle=rgbs(wlColor(l),isDark()?.22:.32);c.fillRect(L+(l-380)/400*(R-L),B,(R-L)/100+1,5)}
+  c.strokeStyle=T.line;c.lineWidth=1;c.beginPath();c.moveTo(L,B);c.lineTo(R,B);c.stroke();
+  c.fillStyle=T.mute;c.font="11px "+getComputedStyle(document.body).fontFamily;
+  [400,500,600,700].forEach(l=>c.fillText(l,L+(l-380)/400*(R-L)-10,h-5));c.fillText("nm",R-16,h-5);
+  if(!series||!series.length){c.fillStyle=T.mute;c.fillText(opt.empty||"点亮样品后显示发光光谱",L+10,Top+38);return}
+  series.forEach((s,idx)=>{
+    let mx=0;for(let l=380;l<=780;l+=2)mx=Math.max(mx,s.fn(l));mx=mx||1;const sc=s.scale==null?1:s.scale;
+    c.beginPath();c.moveTo(L,B);
+    for(let l=380;l<=780;l+=2)c.lineTo(L+(l-380)/400*(R-L),B-(B-Top)*s.fn(l)/mx*sc);
+    c.lineTo(R,B);c.closePath();
+    if(series.length===1&&!s.strokeOnly){
+      const grd=c.createLinearGradient(L,0,R,0);
+      for(let l=380;l<=780;l+=25)grd.addColorStop((l-380)/400,rgbs(wlColor(l),isDark()?.65:.55));
+      c.fillStyle=grd;c.fill();
+    }else{
+      c.fillStyle=rgbs(s.col,isDark()?.18:.14);c.fill();
+    }
+    c.strokeStyle=s.col?rgbs(s.col,1):(isDark()?"#fff":"#111");c.lineWidth=series.length>1?2:1.6;
+    c.beginPath();for(let l=380;l<=780;l+=2){const X=L+(l-380)/400*(R-L),Y=B-(B-Top)*s.fn(l)/mx*sc;l===380?c.moveTo(X,Y):c.lineTo(X,Y)}c.stroke();
+  });
+  if(opt.tag){c.fillStyle=T.acc;c.font="11px sans-serif";c.fillText(opt.tag,R-c.measureText(opt.tag).width-2,Top+10)}
+}
+
+/* ===================== 7. 合成工坊（原料 + 工艺） ===================== */
 const ORDERS=[
- {ic:"🔵",t:"订单 1 · 无铅蓝光",d:"显示屏厂想要一块<b>不含铅、发蓝光、效率高</b>的全无机晶体。",h:"试试 Cs⁺ + 碘 + 二聚体。",chk:()=>has("cs3cu2i5")},
- {ic:"🟢",t:"订单 2 · 反直觉的绿",d:"同一个 Cs₃Cu₂X₅ 家族，客户要<b>绿光</b>。在铅卤钙钛矿里换成氯会更蓝……这里呢？",h:"保持 Cs⁺ + 二聚体，只换卤素。",chk:()=>has("cs3cu2cl5")},
- {ic:"🟡",t:"订单 3 · 连成一条链",d:"把 Cs–Cu–I 的发光单元<b>连成一维链</b>，看看颜色怎么变。",h:"Cs⁺ + 碘 + 一维链。",chk:()=>has("cscu2i3")},
- {ic:"❄️",t:"订单 4 · 冷一点更亮",d:"CsCu₂I₃ 在室温下约一半激子被「热」浪费掉了。拧下面的温控旋钮，找到它在高能射线下<b>最亮</b>的温度。",h:"往低温拧，但不是越冷越好。",special:"cold",chk:()=>!!S.done.cold},
- {ic:"🩻",t:"订单 5 · X 射线之眼",d:"医院要做柔性 X 光成像膜：要<b>含碘多、几乎 100% 发光、光产额 ≥ 40,000 光子/MeV</b> 的样品。",h:"大体积有机阳离子或吡啶配体 + 碘 + 四核簇。",special:"xray",chk:()=>has("mtp")||has("popy4")},
- {ic:"🎭",t:"订单 6 · 同一个配体，两种颜色",d:"只用 4-popy 配体和碘，做出<b>一蓝一黄</b>两块晶体。差别只在铜–碘核的形状。",h:"二聚体和四核簇各做一次。",chk:()=>has("popy2")&&has("popy4")},
- {ic:"🧪",t:"订单 7 · 长链铵三兄弟",d:"用直链烷基铵（HA⁺、OA⁺）做出 <b>3 种</b>图鉴样品，在紫外灯下比比它们有多亮。",h:"OA⁺+Br 孤立四面体、OA⁺+I 孤立四面体、HA⁺+I 二聚体。",chk:()=>["oa_br","oa_i","ha_i"].every(has)},
- {ic:"💡",t:"订单 8 · 一盏白灯",d:"把图鉴里的样品放进灯座、调配比，调出<b>又白又亮</b>的光（色点靠近白点，平均发光效率 ≥ 50%）。",h:"单一白光材料够白但不够亮；试试蓝 + 黄两块高效晶体拼起来。",special:"lamp",chk:()=>!!S.done.lamp}
+ {ic:"🔵",t:"订单 1 · 认识主原料",d:"用 <b>CuI + CsX (3:2)</b> 走 <b>🔥 酸热降温</b>，长出一块无铅蓝光标杆 Cs₃Cu₂I₅。",h:"原料选 CuI、CsX（默认 3:2），工艺选 🔥 酸热降温，合成后开紫外暗箱。",chk:()=>has("cs3cu2i5")},
+ {ic:"⚙️",t:"订单 2 · 同原料，换工艺",d:"原料不变（<b>CuI + CsX 3:2</b>），改用 <b>⚙️ 无溶剂机械球磨</b>，试试直接量产闪烁粉。",h:"保持 CuI + CsX(3:2)，只把工艺切成 ⚙️ 机械球磨。",chk:()=>has("cs3cu2i5_bm")},
+ {ic:"🟢",t:"订单 3 · 反直觉的绿光",d:"把 CuI 换成 <b>CuCl</b>，室温反溶剂析出 Cs₃Cu₂Cl₅ 纳米晶，看卤素变轻后为何反而变绿。",h:"选 CuCl + CsX(3:2) + 💧 室温液相。",chk:()=>has("cs3cu2cl5")},
+ {ic:"🎭",t:"订单 4 · 改配比切核型",d:"用 <b>CuI + 4-popy</b>，分别以 <b>1:2</b> 和 <b>1:1</b> 室温结晶，做出一蓝一黄两块高产额闪烁体。",h:"选 CuI + 4-popy + 💧 室温液相，配比 1:2 和 1:1 各合成一次。",chk:()=>has("popy2")&&has("popy4")},
+ {ic:"🪨",t:"订单 5 · 研磨脱配体变色",d:"用 <b>CuI + dmpz</b> 分别走液相与研磨，看机械力把 1D 链压成 2D 网络、黄绿变橙红。",h:"CuI + dmpz 先用 💧 室温液相，再用 ⚙️ 机械球磨（或合成后点现场研磨）。",chk:()=>has("dmpz1")&&has("dmpz2")},
+ {ic:"🩻",t:"订单 6 · 98,200 光子/MeV 闪烁王",d:"给 CuI + CsX 掺入 <b>0.5% TlI</b>，用 <b>🌋 高温熔体</b> 长出超高光产额闪烁单晶。",h:"CuI + CsX（点配比 3:2 + 0.5% TlI）+ 🌋 高温烧结/熔体。",chk:()=>has("cs3cu2i5_tl")},
+ {ic:"🏛",t:"订单 7 · 邂逅经典标杆",d:"切到「<b>🏛 经典发光材料</b>」原料架，亲手合成任意 <b>2 种</b> 传奇发光体（如 YAG:Ce、长余辉、量子点、钙钛矿）。",h:"点左上角「🏛 经典发光材料」，选配对原料与工艺合成 2 种。",chk:()=>MATS.filter(m=>m.cat==="cl"&&has(m.id)).length>=2},
+ {ic:"💡",t:"订单 8 · 拼出一盏白光灯",d:"在下方「<b>白光混色台</b>」放进已解锁样品，调出又白又亮的白光（靠近白点、效率 ≥50%）。",h:"试试蓝光 Cs₃Cu₂I₅ + 黄光 (4-popy)₄Cu₄I₄ 或 YAG:Ce³⁺。",special:"lamp",chk:()=>!!S.done.lamp}
 ];
-let pick={A:null,X:null,C:null},cur=null,uv=false,phase="idle",t0=0;
-function chips(id,arr,key){const el=document.getElementById(id);
- el.innerHTML=arr.map(o=>`<button class="chip" data-k="${o.k}">${o.n}<small>${o.s}</small></button>`).join("");
- el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{pick[key]=b.dataset.k;el.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));updPick()})}
-function updPick(){const ok=pick.A&&pick.X&&pick.C;document.getElementById("synBtn").disabled=!ok||phase==="syn";
- document.getElementById("pickHint").textContent=ok?"":"三样各选一个"}
-function renderOrder(){const el=document.getElementById("order");const i=S.ord;
- const prog=ORDERS.map((o,j)=>`<i class="${S.done["o"+j]?"d":j===i?"c":""}"></i>`).join("");
- if(i>=ORDERS.length){el.innerHTML=`<div class="ic">🏆</div><div><h3>全部订单完成！</h3><p>工坊已出师。继续自由合成把图鉴集齐（${Object.keys(S.dex).length}/${MATS.length}），或去「点亮城市」看看这些材料用在哪。</p><div class="prog">${prog}</div></div>`;renderSpecial();return}
- const o=ORDERS[i];el.innerHTML=`<div class="ic">${o.ic}</div><div style="flex:1"><h3>${o.t}</h3><p>${o.d}</p><p class="note" id="ordHint" style="display:none">💡 ${o.h}</p><div class="prog">${prog}</div></div><button class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="document.getElementById('ordHint').style.display='block'">提示</button>`;
- renderSpecial()}
-function checkOrders(){let moved=false;while(S.ord<ORDERS.length&&ORDERS[S.ord].chk()){S.done["o"+S.ord]=1;S.ord++;moved=true;addStar(2,"订单完成！")}
- if(moved){save();setTimeout(renderOrder,500)}}
 
-function synth(){if(phase==="syn")return;phase="syn";t0=performance.now();uv=false;cur=MBY[pick.A+"|"+pick.X+"|"+pick.C]||null;
- document.getElementById("uvBtn").disabled=true;document.getElementById("result").innerHTML="";drawSpec(document.getElementById("specCv"),null);updPick();
- setTimeout(()=>{phase=cur?"xtal":"fail";updPick();
-  const ub=document.getElementById("uvBtn");ub.disabled=!cur;ub.textContent="💡 打开紫外灯";document.getElementById("uvNote").textContent=cur?"晶体长好了，打开紫外灯看看":"";
-  if(!cur){document.getElementById("result").innerHTML=`<div class="result"><h4>🌫 没长出图鉴里的晶体</h4>这个组合在游戏收录的文献里还没有对应的已核实样品——不代表它做不出来，真实实验室里还有大量组合等人去试。<br><span class="note">当前订单提示：${S.ord<ORDERS.length?ORDERS[S.ord].h:"自由探索"}</span></div>`}
- },2400)}
-function lightUp(){if(!cur)return;uv=!uv;const ub=document.getElementById("uvBtn");ub.textContent=uv?"🌙 关灯":"💡 打开紫外灯";
- if(!uv){document.getElementById("uvNote").textContent="";return}
- const m=cur,isNew=!S.dex[m.id];S.dex[m.id]=1;save();updHUD();
- drawSpec(document.getElementById("specCv"),specOf(m),{tag:m.flag?"峰位为示意":(m.fw?"":"峰形示意")});
- const pkTxt=m.pk.map(p=>m.flag?"示意色":"≈"+p+" nm").join(" + ");
- document.getElementById("uvNote").innerHTML=`发光 ${pkTxt}　量子产率 <span class="kv">${m.qt}</span>`;
- document.getElementById("result").innerHTML=`<div class="result ${isNew?"new":""}"><h4>${isNew?"✨ 新发现：":""}${m.f}</h4><div class="note">${m.st}</div><ul style="margin:6px 0;padding-left:18px">${m.facts.map(f=>`<li>${f}</li>`).join("")}</ul><div class="ref">出处 ${cite(...m.r)}</div></div>`;
- if(isNew)addStar(1,"图鉴 +1："+m.f);
- if(m.q!=null&&m.q<0.01)setTimeout(()=>toast("😮 好暗！颜色对了，但量子产率只有约 0.2%"),900);
- checkOrders();renderSpecial()}
+let rack="cu",pick={src:null,lig:null,rat:null,meth:null},cur=null,uv=false,phase="idle",t0=0,uvOffT=0,qdNm=555;
+let lampA="",lampB="",lampR=50,parts=[];
 
-/* ---------- 订单附加面板 ---------- */
-let coldT=300,lampA="",lampB="",lampR=50;
-function renderSpecial(){const el=document.getElementById("special");const o=ORDERS[S.ord]||{special:"lamp"};
- if(!o||!o.special){el.innerHTML="";return}
- if(o.special==="cold"){
-  if(!has("cscu2i3")){el.innerHTML=`<div class="result">先在图鉴里收录 CsCu₂I₃。</div>`;return}
-  el.innerHTML=`<div class="result"><b>❄️ 温控台：CsCu₂I₃</b><div class="sl"><span>温度</span><input type="range" id="coldR" min="10" max="400" step="5" value="${coldT}"><output id="coldO">${coldT} K</output></div>
-   <div style="display:flex;gap:12px;align-items:center"><div id="coldGem" style="width:54px;height:54px;border-radius:10px;transform:rotate(45deg)"></div><div style="flex:1"><div class="bars"><div class="bar"><span>光产额</span><div class="t"><i id="coldBar" style="background:${rgbs(MID.cscu2i3.col.rgb)}"></i><span id="coldV"></span></div></div></div><div class="note" id="coldN"></div></div></div>
-   <div class="ref">只有 300 K（约 36,000 光子/MeV）和 200 K（最高约 60,000）两个点来自文献 ${cite("cm23")}，其余温度的条长只是示意趋势。</div></div>`;
-  const R=document.getElementById("coldR");R.oninput=()=>{coldT=+R.value;updCold()};updCold();return}
- if(o.special==="xray"){const L=MATS.filter(m=>m.ly&&has(m.id));
-  el.innerHTML=`<div class="result"><b>🩻 光产额排行</b>（你已收录的闪烁体）<div class="bars">${L.length?L.map(m=>`<div class="bar"><span>${m.f}</span><div class="t"><i style="width:${m.ly/60000*100}%;background:${rgbs(m.col.rgb)}"></i><span>${m.ly.toLocaleString()}</span></div></div>`).join(""):'<span class="note">还没有收录闪烁体</span>'}</div><div class="note">单位：光子/MeV。不同论文测试条件不同，只能粗略比较。</div></div>`;return}
- if(o.special==="lamp"){const L=MATS.filter(m=>has(m.id));const opts=v=>`<option value="">（空）</option>`+L.map(m=>`<option value="${m.id}" ${v===m.id?"selected":""}>${m.f}</option>`).join("");
-  el.innerHTML=`<div class="result"><b>💡 白光灯座</b><div class="mixer" style="margin-top:6px"><select id="lpA">${opts(lampA)}</select><select id="lpB">${opts(lampB)}</select></div>
-   <div class="sl"><span>配比 A:B</span><input type="range" id="lpR" min="0" max="100" value="${lampR}"><output id="lpO"></output></div>
-   <div style="display:flex;gap:12px;align-items:center"><div class="lamp" id="lpL"></div><div style="flex:1;font-size:13px" id="lpT"></div></div><canvas id="lpS" height="90"></canvas></div>`;
-  const a=document.getElementById("lpA"),b=document.getElementById("lpB"),r=document.getElementById("lpR");
-  a.onchange=()=>{lampA=a.value;updLamp()};b.onchange=()=>{lampB=b.value;updLamp()};r.oninput=()=>{lampR=+r.value;updLamp()};updLamp()}}
-function coldLY(T){return T>=200?60000*(1-(T-200)/100*0.4):60000*(0.45+0.55*T/200)}
-function updCold(){const T=coldT,ly=coldLY(T),f=Math.max(0.05,ly/60000);
- document.getElementById("coldO").textContent=T+" K";document.getElementById("coldBar").style.width=(f*100)+"%";
- const exact=Math.abs(T-300)<=5?"≈36,000":Math.abs(T-200)<=5?"≈60,000":"示意";document.getElementById("coldV").textContent=exact;
- const c=MID.cscu2i3.col.rgb;document.getElementById("coldGem").style.cssText+=`;background:${rgbs(c,f)};box-shadow:0 0 ${30*f}px ${rgbs(c,f)}`;
- let n="";if(T>=190&&T<=210){n="🎯 找到了！约 200 K 最亮：热猝灭减弱，激子大多走发光通道。";if(!S.done.cold){S.done.cold=1;save();setTimeout(checkOrders,600)}}
- else if(T>210)n="还在被热猝灭：激子借热能翻过能垒，变成热量而不是光。";else n="太冷了反而变暗——文献里把它和低温下带隙异常增大联系起来。";
- document.getElementById("coldN").textContent=n}
-function updLamp(){const A=MID[lampA],B=MID[lampB],r=lampR/100;document.getElementById("lpO").textContent=A&&B?`${lampR}:${100-lampR}`:"—";
- const T=document.getElementById("lpT"),L=document.getElementById("lpL");
- if(!A&&!B){T.innerHTML="选一到两种样品放进灯座";L.style.background="#222";L.style.boxShadow="none";drawSpec(document.getElementById("lpS"),null);return}
- const parts=[];if(A)parts.push([A,B?r:1]);if(B)parts.push([B,A?1-r:1]);
- const fn=l=>parts.reduce((s,[m,w])=>s+w*(m.q==null?0.5:m.q)*specOf(m)(l),0);
- const shape=l=>parts.reduce((s,[m,w])=>s+w*specOf(m)(l),0);
- const bright=parts.reduce((s,[m,w])=>s+w*(m.q==null?0.5:m.q),0);
- const cc=specColor(fn),dist=Math.hypot(cc.x-0.3127,cc.y-0.329);
- const vis=Math.max(0.08,Math.sqrt(bright));L.style.background=rgbs(cc.rgb,vis);L.style.boxShadow=`0 0 ${50*vis}px ${rgbs(cc.rgb,vis)}`;
- drawSpec(document.getElementById("lpS"),fn,{tag:parts.some(([m])=>m.flag||!m.fw)?"峰形示意":""});
- const unk=parts.some(([m])=>m.q==null),white=dist<0.06,brightOK=!unk&&bright>=0.5;
- T.innerHTML=`色点 (x, y) ≈ <span class="kv">(${cc.x.toFixed(2)}, ${cc.y.toFixed(2)})</span><br>平均发光效率 <span class="kv">${(bright*100).toFixed(bright<0.01?1:0)}%</span>${unk?'<span class="schem">含效率未收录的样品，按 50% 估算显示</span>':''}<br>`+
-  (white&&brightOK?"✅ 又白又亮！":white&&unk?"⚪ 够白，但有样品的效率文献里没给，没法验收亮度——换两块效率已知的试试":white?"⚪ 够白，但太暗":"🎨 还不够白：看光谱哪段缺了");
- if(white&&brightOK&&!S.done.lamp){S.done.lamp=1;save();setTimeout(checkOrders,600)}}
+function setRack(r){
+  rack=r;pick={src:null,lig:null,rat:null,meth:null};
+  document.querySelectorAll("#rackSeg button").forEach(b=>b.classList.toggle("on",b.dataset.r===r));
+  $("lblSrc").textContent=r==="cu"?"① 铜盐前驱体":"① 基质 / 核心原料";
+  $("lblLig").textContent=r==="cu"?"② 阳离子 / 配体 / 助剂":"② 激活剂 / 壳层 / 配体";
+  renderPickers();updPick();
+}
+function renderPickers(){
+  const R=RACKS[rack];
+  $("pickSrc").innerHTML=R.src.map(o=>`<button class="chip ${pick.src===o.k?"on":""}" data-k="${o.k}">${o.n}<small>${o.s}</small></button>`).join("");
+  $("pickSrc").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{pick.src=b.dataset.k;renderPickers();updPick()});
+  $("pickLig").innerHTML=R.lig.map(o=>`<button class="chip ${pick.lig===o.k?"on":""}" data-k="${o.k}">${o.n}<small>${o.s}</small></button>`).join("");
+  $("pickLig").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    pick.lig=b.dataset.k;const obj=R.lig.find(x=>x.k===pick.lig);
+    pick.rat=obj&&obj.ratios?obj.ratios[0].k:null;
+    renderPickers();updPick();
+  });
+  const ligObj=R.lig.find(x=>x.k===pick.lig);
+  if(ligObj&&ligObj.ratios){
+    const rlist=ligObj.ratios.filter(o=>!(ligObj.k==="cs"&&o.k==="tl"&&pick.src&&pick.src!=="cui"));
+    if(!rlist.some(o=>o.k===pick.rat))pick.rat=rlist[0].k;
+    $("ratioWrap").classList.remove("hide");
+    $("pickRatio").innerHTML=rlist.map(o=>`<button class="chip ${pick.rat===o.k?"on":""}" data-k="${o.k}">${o.n}</button>`).join("");
+    $("pickRatio").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{pick.rat=b.dataset.k;renderPickers();updPick()});
+  }else{$("ratioWrap").classList.add("hide")}
+  $("pickMeth").innerHTML=METHODS.map(m=>`<button class="mbtn ${pick.meth===m.k?"on":""}" data-k="${m.k}"><b>${m.ic} ${m.n}</b><span>${m.s}</span></button>`).join("");
+  $("pickMeth").querySelectorAll(".mbtn").forEach(b=>b.onclick=()=>{pick.meth=b.dataset.k;renderPickers();updPick()});
+}
+function updPick(){
+  const ok=pick.src&&pick.lig&&pick.meth;
+  $("synBtn").disabled=!ok||phase==="syn";
+  $("pickHint").textContent=ok?"就绪：点击启动合成":"依次选好两样原料和合成方式";
+}
+function findProduct(){
+  return MATS.find(m=>m.cat===rack&&m.src===pick.src&&m.lig===pick.lig&&(m.rat==null||m.rat===pick.rat)&&m.meth.includes(pick.meth))||null;
+}
+function findNearMatch(){
+  return MATS.filter(m=>m.cat===rack&&m.src===pick.src&&m.lig===pick.lig&&(m.rat==null||m.rat===pick.rat));
+}
+function synth(){
+  if(phase==="syn")return;
+  phase="syn";t0=performance.now();uv=false;uvOffT=0;cur=findProduct();
+  $("labCv").classList.remove("darkbox");$("stageLbl").textContent="实验反应台 · 合成中";
+  $("uvBtn").disabled=true;$("uvBtn").textContent="💡 打开紫外暗箱";$("grindQuickBtn").classList.add("hide");$("qdWrap").classList.add("hide");
+  $("uvNote").textContent=METHODS.find(m=>m.k===pick.meth).n+"中…";
+  $("result").innerHTML="";drawSpec($("specCv"),null);updPick();
+  setTimeout(()=>{
+    phase=cur?"xtal":"fail";updPick();
+    $("stageLbl").textContent=cur?"实验反应台 · 日光":"实验反应台 · 反应异常";
+    $("uvBtn").disabled=!cur;
+    if(cur){
+      $("uvNote").textContent="产物已得到，打开紫外暗箱点亮";
+      if(cur.id==="dmpz1")$("grindQuickBtn").classList.remove("hide");
+      if(cur.qd){$("qdWrap").classList.remove("hide");updQD()}
+    }else{
+      $("uvNote").textContent="未得目标发光相";
+      const near=findNearMatch();
+      const hint=near.length
+        ? `这组原料选对啦，但工艺不匹配——试试 <b>${near.map(x=>x.meth.map(k=>METHODS.find(v=>v.k===k).n).join("/")).join(" 或 ")}</b>。`
+        : (rack==="cu"?"这组原料在收录文献中暂无对应晶相；试试常见配对（如 CuI+CsX、CuI+4-popy、CuBr+TEABr）。":"经典原料需一一对应（如 Y₂O₃+CeO₂、PbBr₂+Cs₂CO₃、CdO/Se+ZnS、咔唑+氟腈）。");
+      $("result").innerHTML=`<div class="res-box"><h4>🌫 没长出目标发光晶相</h4><div class="note">${hint}</div></div>`;
+    }
+  },1850);
+}
+function curSpecFn(m){
+  if(m.qd)return l=>Math.exp(-0.5*((l-qdNm)/(32/2.355))**2);
+  return specOf(m);
+}
+function curColor(m){
+  return m.qd?specColor(curSpecFn(m)):m.col;
+}
+function lightUp(){
+  if(!cur)return;
+  uv=!uv;
+  if(!uv)uvOffT=performance.now();
+  $("labCv").classList.toggle("darkbox",uv||(cur.afterglow&&uvOffT>0));
+  $("stageLbl").textContent=uv?"紫外暗箱 · 365 nm 激发":(cur.afterglow?"关灯余辉观察室":"实验反应台 · 日光");
+  $("uvBtn").textContent=uv?"🌙 关掉紫外灯":"💡 打开紫外暗箱";
+  if(!uv){
+    $("uvNote").textContent=cur.afterglow?"绿光余辉缓慢衰减中…（Dy³⁺ 陷阱释能）":"已关灯";
+    return;
+  }
+  const m=cur,isNew=!S.dex[m.id];S.dex[m.id]=1;save();updHUD();
+  drawSpec($("specCv"),[{fn:curSpecFn(m),col:curColor(m).rgb}],{tag:m.flag?"峰位示意":(m.qd?"量子限域可调":"峰形示意")});
+  $("uvNote").textContent=m.qt;
+  $("result").innerHTML=`<div class="res-box ${isNew?"new":""}">
+    <h4>${isNew?"✨ 新收录 · ":""}${m.f}<span class="tag acc">${m.tag}</span></h4>
+    <div class="kv-row">${m.pills.map(p=>`<span class="tag">${p}</span>`).join("")}${cite(...m.r)}</div>
+    <div class="note">${m.sum}</div>
+  </div>`;
+  if(isNew)addStar(1,"图鉴 +1："+m.f);
+  if(m.q!=null&&m.q<0.01)setTimeout(()=>toast("😮 色点很暖，但室温 PLQY 仅 ≈0.2%！"),700);
+  checkOrders();renderLabExtra();
+}
+$("grindQuickBtn").onclick=()=>{
+  if(cur&&cur.id==="dmpz1"){pick.meth="mill";renderPickers();synth()}
+};
+function updQD(){
+  const sz=+$("qdSize").value;$("qdOut").textContent=sz.toFixed(1)+" nm";
+  qdNm=Math.round(468+(sz-2.3)/(5.5-2.3)*162);
+  if(uv&&cur&&cur.qd)drawSpec($("specCv"),[{fn:curSpecFn(cur),col:curColor(cur).rgb}],{tag:`粒径 ${sz.toFixed(1)} nm → ≈${qdNm} nm（示意）`});
+}
+$("qdSize").oninput=updQD;
 
-/* ---------- 工坊画布 ---------- */
-let parts=[];
-function drawLab(now){const cv=document.getElementById("labCv");const{c,w,h}=fitCv(cv);c.clearRect(0,0,w,h);
- const cx=w/2,base=h-30;c.fillStyle="#141a28";c.fillRect(cx-90,base,180,14);
- const t=(now-t0)/1000;
- if(phase==="idle"){beaker(c,cx,base,0,0,now);c.fillStyle="#8f96a8";c.font="13px sans-serif";c.textAlign="center";c.fillText("选好三样，点「加热溶解 → 降温结晶」",cx,30);c.textAlign="left";return}
- if(phase==="syn"){const heat=Math.min(1,t/1.2),cool=Math.max(0,(t-1.2)/1.2);
-  if(t<1.2){glow(c,cx,base+8,70,[255,120,40],0.5*heat);}
-  beaker(c,cx,base,heat*(1-cool),cool,now);
-  c.fillStyle="#cfd6e6";c.font="13px sans-serif";c.textAlign="center";c.fillText(t<1.2?"🔥 在 HX / H₃PO₂ 热溶液里溶解……":"❄️ 慢慢降温，晶体析出……",cx,30);c.textAlign="left";return}
- if(phase==="fail"){c.fillStyle="#3a3f4c";c.beginPath();c.ellipse(cx,base-6,60,14,0,0,7);c.fill();c.fillStyle="#555b6a";for(let i=0;i<30;i++){c.fillRect(cx-50+((i*37)%100),base-14+((i*13)%10),3,3)}
-  c.fillStyle="#8f96a8";c.font="14px sans-serif";c.textAlign="center";c.fillText("一堆不认识的粉末 ?",cx,base-40);c.textAlign="left";return}
- const m=cur,v=uv?(m.q==null?0.6:Math.max(0.05,Math.sqrt(m.q))):0,col=m.col.rgb;
- if(uv){c.fillStyle="#2a2140";c.fillRect(cx-40,8,80,14);const g=c.createLinearGradient(0,22,0,base);g.addColorStop(0,"rgba(157,107,255,.35)");g.addColorStop(1,"rgba(157,107,255,0)");c.fillStyle=g;c.beginPath();c.moveTo(cx-30,22);c.lineTo(cx+30,22);c.lineTo(cx+110,base);c.lineTo(cx-110,base);c.fill();
-  for(let i=0;i<3;i++){const y=22+((now/6+i*60)%120);wave(c,cx-18+i*18,y,cx-18+i*18,y+22,"rgba(190,150,255,.8)",now/80,3,1.5)}
-  glow(c,cx,base-60,150*v+30,col,0.55*v)}
- gem(c,cx,base-58,m.C,uv?rgbs(col,0.25+0.75*v):"rgba(214,222,236,.85)",uv?rgbs(col,1):"#9aa4b8");
- if(uv&&Math.random()<v*0.6)parts.push({x:cx,y:base-58,a:Math.random()*6.28,s:1.2+Math.random()*1.5,l:1});
- parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=Math.cos(p.a)*p.s;p.y+=Math.sin(p.a)*p.s;p.l-=0.012;c.fillStyle=rgbs(col,p.l);c.beginPath();c.arc(p.x,p.y,2.2,0,7);c.fill()});
- c.fillStyle="#e9e6dc";c.font="bold 15px sans-serif";c.textAlign="center";c.fillText(m.f,cx,h-6>base+12?h-6:base+12);c.textAlign="left"}
-function beaker(c,cx,base,heat,cool,now){const bw=90,bh=110,x=cx-bw/2,y=base-bh;
- c.fillStyle=`rgba(${200-60*cool},${190-20*cool},${120+60*cool},${0.18+0.1*heat})`;c.fillRect(x+4,y+30,bw-8,bh-32);
- if(heat>0.05)for(let i=0;i<8;i++){const p=((now/600+i*0.37)%1);c.fillStyle="rgba(255,255,255,.5)";c.beginPath();c.arc(x+12+(i*11)%(bw-24),base-4-p*(bh-40),2+heat*2,0,7);c.fill()}
- if(cool>0)for(let i=0;i<7;i++){const s=cool*(6+(i*5)%9);c.fillStyle="rgba(230,236,250,.85)";c.save();c.translate(x+14+i*11,base-6-(i%3)*5);c.rotate(i);c.fillRect(-s/2,-s/2,s,s*0.6);c.restore()}
- c.strokeStyle="#9fb0d0";c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x,base);c.lineTo(x+bw,base);c.lineTo(x+bw,y);c.stroke()}
-function gem(c,x,y,C,fill,stroke){c.save();c.translate(x,y);c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=1.5;c.beginPath();
- if(C==="chain"){c.moveTo(-70,8);c.lineTo(-60,-8);c.lineTo(70,-8);c.lineTo(78,4);c.lineTo(66,14);c.lineTo(-62,14);c.closePath()}
- else if(C==="tetra"){c.moveTo(0,-46);c.lineTo(40,0);c.lineTo(0,46);c.lineTo(-40,0);c.closePath()}
- else if(C==="mono"){c.moveTo(-34,-30);c.lineTo(24,-38);c.lineTo(40,10);c.lineTo(10,38);c.lineTo(-40,22);c.closePath()}
- else{c.moveTo(-46,-20);c.lineTo(0,-40);c.lineTo(46,-20);c.lineTo(46,22);c.lineTo(0,40);c.lineTo(-46,22);c.closePath()}
- c.fill();c.stroke();c.globalAlpha=.25;c.strokeStyle="#fff";c.beginPath();c.moveTo(-20,-20);c.lineTo(10,-26);c.stroke();c.restore()}
-/* ===================== 原理剧场 ===================== */
-const ACTS=[{k:"d10",n:"① 为什么是 Cu⁺"},{k:"dim",n:"② 激子去哪了"},{k:"cc",n:"③ 自陷激子与斯托克斯位移"},{k:"hal",n:"④ 卤素的反常"}];
-const TH={act:"d10",t:0,
+function renderOrder(){
+  const el=$("order"),i=S.ord;
+  const prog=ORDERS.map((_,j)=>`<i class="${S.done["o"+j]?"d":j===i?"c":""}"></i>`).join("");
+  if(i>=ORDERS.length){
+    el.innerHTML=`<div class="ic">🏆</div><div style="flex:1"><h3>8 个工坊订单全部达成！</h3><p>继续自由探索收集全部 ${MATS.length} 种图鉴（已收 ${Object.keys(S.dex).length}），或去「具体应用」与「AI × 发光」体验器件实验。</p><div class="prog">${prog}</div></div>`;
+    renderLabExtra();return;
+  }
+  const o=ORDERS[i];
+  el.innerHTML=`<div class="ic">${o.ic}</div><div style="flex:1"><h3>${o.t}</h3><p>${o.d}</p><p class="note hide" id="ordHint" style="color:var(--acc);margin-top:3px">💡 ${o.h}</p><div class="prog">${prog}</div></div><button class="btn ghost sm" onclick="$('ordHint').classList.toggle('hide')">提示</button>`;
+  renderLabExtra();
+}
+function checkOrders(){
+  let moved=false;
+  while(S.ord<ORDERS.length&&ORDERS[S.ord].chk()){S.done["o"+S.ord]=1;S.ord++;moved=true;addStar(2,"完成订单！")}
+  if(moved){save();setTimeout(renderOrder,400)}
+}
+function renderLabExtra(){
+  const el=$("labExtra"),L=MATS.filter(m=>has(m.id));
+  if(S.ord<7&&L.length<2){el.innerHTML="";return}
+  const opts=v=>`<option value="">（选已解锁样品）</option>`+L.map(m=>`<option value="${m.id}" ${v===m.id?"selected":""}>${m.f}</option>`).join("");
+  el.innerHTML=`<div class="res-box" style="margin-top:0">
+    <div class="lbl" style="margin:0 0 6px"><span>💡 白光混色台（可用铜卤或经典 YAG:Ce 混光）</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><select id="lpA">${opts(lampA)}</select><select id="lpB">${opts(lampB)}</select></div>
+    <div class="sl"><span>配比 A:B</span><input type="range" id="lpR" min="0" max="100" value="${lampR}"><output id="lpO">—</output></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:6px"><div class="lamp" id="lpL"></div><div style="flex:1;font-size:12.5px" id="lpT"></div></div>
+    <canvas id="lpS" height="78" style="margin-top:8px"></canvas>
+  </div>`;
+  $("lpA").onchange=e=>{lampA=e.target.value;updLamp()};
+  $("lpB").onchange=e=>{lampB=e.target.value;updLamp()};
+  $("lpR").oninput=e=>{lampR=+e.target.value;updLamp()};
+  updLamp();
+}
+function updLamp(){
+  const A=MID[lampA],B=MID[lampB],r=lampR/100;
+  if(!$("lpO"))return;
+  $("lpO").textContent=A&&B?`${lampR}:${100-lampR}`:"—";
+  const T=$("lpT"),L=$("lpL");
+  if(!A&&!B){T.innerHTML="选 1–2 种已解锁材料放进灯座";L.style.background="var(--sf3)";L.style.boxShadow="none";drawSpec($("lpS"),null,{empty:"混光光谱"});return}
+  const ps=[];if(A)ps.push([A,B?r:1]);if(B)ps.push([B,A?1-r:1]);
+  const fn=l=>ps.reduce((s,[m,w])=>s+w*(m.q==null?0.5:m.q)*specOf(m)(l),0);
+  const bright=ps.reduce((s,[m,w])=>s+w*(m.q==null?0.5:m.q),0);
+  const cc=specColor(fn),dist=Math.hypot(cc.x-0.3127,cc.y-0.329);
+  const vis=Math.max(0.1,Math.sqrt(bright));
+  L.style.background=rgbs(cc.rgb,vis);L.style.boxShadow=`0 0 ${38*vis}px ${rgbs(cc.rgb,vis*.85)}`;
+  drawSpec($("lpS"),[{fn,col:cc.rgb}],{tag:"混光示意"});
+  const unk=ps.some(([m])=>m.q==null),white=dist<0.065,ok=!unk&&bright>=0.5;
+  T.innerHTML=`CIE <span class="tag">(${cc.x.toFixed(2)}, ${cc.y.toFixed(2)})</span> 平均效率 <span class="tag acc">${(bright*100).toFixed(bright<0.01?1:0)}%</span><br><span class="note">${
+    white&&ok?"✅ 又白又亮！白光灯达标！":white&&unk?"⚪ 够白，但含效率未定样品，换已知高效率的试试":white?"⚪ 够白但太暗":"🎨 调配比或换互补色（如蓝+黄）"
+  }</span>`;
+  if(white&&ok&&!S.done.lamp){S.done.lamp=1;save();setTimeout(checkOrders,500)}
+}
+
+/* ---------- 工坊专属工艺动画 ---------- */
+function drawCrystal(c,x,y,shape,fill,stroke){
+  c.save();c.translate(x,y);c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=1.5;
+  if(shape==="powder"){
+    for(let i=0;i<28;i++){const a=(i*2.399),rd=Math.sqrt(i/28)*40;c.beginPath();c.arc(Math.cos(a)*rd,Math.sin(a)*rd*.45+14,4.5+(i%3),0,7);c.fill();c.stroke()}
+  }else if(shape==="dot"){
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2,rd=i===0?0:30;c.beginPath();c.arc(Math.cos(a)*rd,Math.sin(a)*rd*.8,i===0?14:9,0,7);c.fill();c.stroke()}
+  }else if(shape==="cube"){
+    c.beginPath();c.rect(-32,-32,64,64);c.fill();c.stroke();c.globalAlpha=.22;c.strokeStyle="#fff";c.strokeRect(-22,-22,44,44);
+  }else if(shape==="chain"){
+    c.beginPath();c.moveTo(-66,6);c.lineTo(-56,-9);c.lineTo(64,-9);c.lineTo(72,4);c.lineTo(60,14);c.lineTo(-58,14);c.closePath();c.fill();c.stroke();
+  }else if(shape==="tetra"){
+    c.beginPath();c.moveTo(0,-42);c.lineTo(38,0);c.lineTo(0,42);c.lineTo(-38,0);c.closePath();c.fill();c.stroke();
+  }else if(shape==="mono"){
+    c.beginPath();c.moveTo(-30,-26);c.lineTo(24,-34);c.lineTo(38,8);c.lineTo(8,34);c.lineTo(-36,18);c.closePath();c.fill();c.stroke();
+  }else{
+    c.beginPath();c.moveTo(-42,-18);c.lineTo(0,-38);c.lineTo(42,-18);c.lineTo(42,18);c.lineTo(0,38);c.lineTo(-42,18);c.closePath();c.fill();c.stroke();
+  }
+  c.restore();
+}
+function drawLab(now){
+  const cv=$("labCv"),{c,w,h}=fitCv(cv),T=tc();c.clearRect(0,0,w,h);
+  const cx=w/2,base=h-30,t=(now-t0)/1000;
+  // 台面
+  c.fillStyle=uv?"#181822":T.line;c.fillRect(cx-100,base,200,8);
+  if(phase==="idle"){
+    // 空烧瓶
+    c.strokeStyle=T.glass;c.lineWidth=2;
+    c.beginPath();c.moveTo(cx-42,base-104);c.lineTo(cx-42,base);c.lineTo(cx+42,base);c.lineTo(cx+42,base-104);c.stroke();
+    c.fillStyle=T.mute;c.font="12.5px sans-serif";c.textAlign="center";
+    c.fillText(pick.src&&pick.lig?`已投入：${RACKS[rack].src.find(x=>x.k===pick.src).n} + ${RACKS[rack].lig.find(x=>x.k===pick.lig).n}`:"先从左侧投入原料并选工艺",cx,30);
+    if(pick.src){c.fillStyle=T.acc;c.beginPath();c.arc(cx-14,base-14,9,0,7);c.fill()}
+    if(pick.lig){c.fillStyle=isDark()?"#9f85ff":"#6d4aff";c.beginPath();c.arc(cx+14,base-14,9,0,7);c.fill()}
+    c.textAlign="left";return;
+  }
+  if(phase==="syn"){
+    const k=Math.min(1,t/1.85),m=pick.meth;
+    c.textAlign="center";c.font="12.5px sans-serif";
+    if(m==="cool"){
+      const heat=k<0.5?k*2:2-k*2,cool=Math.max(0,(k-0.5)*2);
+      if(k<0.5)glow(c,cx,base+4,66,[245,115,40],.45*heat);
+      c.fillStyle=`rgba(181,140,70,${0.18+0.15*heat})`;c.fillRect(cx-40,base-76,80,74);
+      for(let i=0;i<7;i++){const p=(now/500+i*.31)%1;c.fillStyle=k<0.5?"rgba(240,160,80,.6)":"rgba(120,180,255,.6)";c.beginPath();c.arc(cx-26+i*9,base-8-p*58,2.5,0,7);c.fill()}
+      if(cool>0)for(let i=0;i<6;i++){const s=cool*9;c.fillStyle=T.ink;c.globalAlpha=.4;c.fillRect(cx-28+i*10,base-10-(i%2)*6,s,s*.6);c.globalAlpha=1}
+      c.strokeStyle=T.glass;c.lineWidth=2;c.beginPath();c.moveTo(cx-42,base-104);c.lineTo(cx-42,base);c.lineTo(cx+42,base);c.lineTo(cx+42,base-104);c.stroke();
+      c.fillStyle=T.ink2;c.fillText(k<0.5?"🔥 HX + H₃PO₂ 热溶液溶解（护住 Cu⁺）…":"❄️ 缓慢降温，晶体析出…",cx,28);
+    }else if(m==="rt"){
+      c.fillStyle="rgba(120,170,240,.18)";c.fillRect(cx-42,base-72,84,70);
+      c.strokeStyle=T.glass;c.lineWidth=2;c.beginPath();c.moveTo(cx-44,base-96);c.lineTo(cx-44,base);c.lineTo(cx+44,base);c.lineTo(cx+44,base-96);c.stroke();
+      // 滴管滴反溶剂
+      c.strokeStyle=T.ink2;c.beginPath();c.moveTo(cx-5,46);c.lineTo(cx-5,78);c.lineTo(cx,90);c.lineTo(cx+5,78);c.lineTo(cx+5,46);c.stroke();
+      const dy=92+((now/3)%55);c.fillStyle=T.acc;c.beginPath();c.arc(cx,dy,3.5,0,7);c.fill();
+      for(let i=0;i<14;i++){const a=i*.9+now/280,rd=k*30*(i%3+1)/3;c.fillStyle=rgbs([180,150,255],k*.6);c.beginPath();c.arc(cx+Math.cos(a)*rd,base-34+Math.sin(a)*rd*.45,2.5,0,7);c.fill()}
+      c.fillStyle=T.ink2;c.fillText("💧 室温滴加反溶剂 / 液相自组装析晶…",cx,28);
+    }else if(m==="mill"){
+      // 行星球磨罐旋转碰撞
+      c.save();c.translate(cx,base-64);c.rotate(now/180);
+      c.strokeStyle=T.glass;c.lineWidth=3;c.beginPath();c.arc(0,0,50,0,7);c.stroke();
+      for(let i=0;i<6;i++){const a=i*1.05+Math.sin(now/120+i)*.4,rd=22+(i%2)*14;c.fillStyle=T.ink2;c.beginPath();c.arc(Math.cos(a)*rd,Math.sin(a)*rd,7,0,7);c.fill()}
+      c.restore();
+      glow(c,cx,base-64,55,[224,164,88],.28+Math.sin(now/60)*.14);
+      c.fillStyle=T.ink2;c.fillText("⚙️ 无溶剂行星球磨 · 机械力化学合成…",cx,28);
+    }else if(m==="hot"){
+      // 三口烧瓶热注入
+      c.strokeStyle=T.glass;c.lineWidth=2;c.beginPath();c.arc(cx,base-48,46,0,7);c.stroke();
+      c.fillStyle="rgba(224,164,88,.22)";c.beginPath();c.arc(cx,base-48,43,0.1,Math.PI-0.1);c.fill();
+      c.strokeStyle=T.acc;c.lineWidth=2.5;c.beginPath();c.moveTo(cx+36,base-116);c.lineTo(cx+10,base-72);c.stroke();
+      glow(c,cx,base-42,58*k,[120,220,160],.4*k);
+      c.fillStyle=T.ink2;c.fillText("💉 惰气保护热注入 · 单分散纳米晶成核…",cx,28);
+    }else{
+      // 高温炉 / Bridgman 坩埚
+      c.fillStyle=isDark()?"#201614":"#ebe0d8";c.strokeStyle=T.acc;c.lineWidth=2;
+      c.beginPath();c.roundRect(cx-68,base-112,136,104,12);c.fill();c.stroke();
+      glow(c,cx,base-60,72,[255,110,40],.35+.35*k);
+      c.fillStyle="rgba(255,150,70,.75)";c.fillRect(cx-24,base-92,48,66);
+      c.fillStyle=T.ink2;c.fillText("🌋 高温固相烧结 / 熔体定向凝固…",cx,28);
+    }
+    c.textAlign="left";return;
+  }
+  if(phase==="fail"){
+    c.fillStyle=T.mute;for(let i=0;i<24;i++)c.fillRect(cx-46+(i*31)%92,base-12-(i*7)%10,4,3);
+    c.font="13px sans-serif";c.textAlign="center";c.fillText("未获得目标发光相（看看下方提示）",cx,base-48);c.textAlign="left";return;
+  }
+  // 产物展示（日光 / 紫外暗箱 / 长余辉）
+  const m=cur,col=curColor(m).rgb;
+  let ag=0;
+  if(!uv&&m.afterglow&&uvOffT>0){ag=Math.max(0,Math.exp(-(now-uvOffT)/7000));if(ag<0.02){uvOffT=0;$("labCv").classList.remove("darkbox");$("stageLbl").textContent="实验反应台 · 日光"}}
+  const glowing=uv||ag>0.02;
+  const v=uv?(m.q==null?0.6:Math.max(0.08,Math.sqrt(m.q))):ag*0.85;
+  if(uv){
+    c.fillStyle="#241c3d";c.fillRect(cx-40,8,80,12);
+    const g=c.createLinearGradient(0,20,0,base);g.addColorStop(0,"rgba(159,133,255,.38)");g.addColorStop(1,"rgba(159,133,255,0)");
+    c.fillStyle=g;c.beginPath();c.moveTo(cx-30,20);c.lineTo(cx+30,20);c.lineTo(cx+110,base);c.lineTo(cx-110,base);c.fill();
+    for(let i=0;i<3;i++){const y=22+((now/6+i*55)%115);wave(c,cx-18+i*18,y,cx-18+i*18,y+22,"rgba(195,165,255,.78)",now/75,3,1.4)}
+  }
+  if(glowing)glow(c,cx,base-62,140*v+26,col,0.58*v);
+  drawCrystal(c,cx,base-60,m.shape,glowing?rgbs(col,0.28+0.72*v):(isDark()?"rgba(210,215,228,.75)":"rgba(255,255,255,.92)"),glowing?rgbs(col,1):T.glass);
+  if(glowing&&Math.random()<v*0.55)parts.push({x:cx+(Math.random()-.5)*30,y:base-60+(Math.random()-.5)*20,a:Math.random()*6.28,s:1+Math.random()*1.4,l:1});
+  parts=parts.filter(p=>p.l>0);
+  parts.forEach(p=>{p.x+=Math.cos(p.a)*p.s;p.y+=Math.sin(p.a)*p.s;p.l-=0.015;c.fillStyle=rgbs(col,p.l);c.beginPath();c.arc(p.x,p.y,2,0,7);c.fill()});
+  c.fillStyle=glowing?"#f4f4f5":T.ink;c.font="600 14px sans-serif";c.textAlign="center";
+  c.fillText(m.f+(ag>0.05?" · 长余辉衰减中":""),cx,h-8);c.textAlign="left";
+}
+
+/* ===================== 8. 原理剧场（5 幕互动动画） ===================== */
+const ACTS=[
+ {k:"d10",n:"① Cu⁺ 3d¹⁰ 畸变"},
+ {k:"dim",n:"② 0D 维度限域"},
+ {k:"cc",n:"③ 自陷激子位形图"},
+ {k:"hal",n:"④ 卤素反常"},
+ {k:"mech",n:"⑤ 经典机制全景"}
+];
+const TH={
+ act:"d10",
  d10:{st:"rest",t0:0,ox:false,n:0},
  dim:{mode:"0D",ex:[],nin:0,nout:0,auto:0},
- cc:{dq:0.6,T:300,ph:0,t0:0,quench:false,nL:0,nQ:0},
- hal:{x:2}};
+ cc:{dq:0.60,T:300,t0:0,quench:false,nL:0,nQ:0},
+ hal:{x:2},
+ mech:{k:"ste",sz:3.6}
+};
 function setAct(k){TH.act=k;document.querySelectorAll("#actPick .chip").forEach(b=>b.classList.toggle("on",b.dataset.k===k));renderThCtl()}
-function capSet(h){document.getElementById("thCap").innerHTML=h}
-function renderThCtl(){const el=document.getElementById("thCtl"),a=TH.act;
- if(a==="d10"){el.innerHTML=`<div class="row" style="gap:8px"><button class="btn uv" id="d1">💡 照一束紫外光</button><button class="btn ghost" id="d2">⚠ 让它被氧化成 Cu²⁺</button><button class="btn ghost" id="d3">🧪 加 H₃PO₂ 还原回来</button></div>`;
-  $("d1").onclick=()=>{const s=TH.d10;if(s.st==="rest"){s.st="run";s.t0=performance.now()}};
-  $("d2").onclick=()=>{TH.d10.ox=true;TH.d10.st="rest";capD10()};$("d3").onclick=()=>{TH.d10.ox=false;capD10()};capD10()}
- if(a==="dim"){el.innerHTML=`<div class="chips">${["3D","1D","0D"].map(m=>`<button class="chip ${TH.dim.mode===m?"on":""}" data-m="${m}">${m==="3D"?"3D 连成一片":m==="1D"?"1D 链":"0D 孤立单元"}</button>`).join("")}</div><div class="row" style="gap:8px"><button class="btn uv" id="m1">💡 发一个光子</button><button class="btn ghost" id="m2">⚡ 连发 20 个</button><span class="note" style="align-self:center">也可以直接点画面里的格子</span></div>`;
-  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{TH.dim={mode:b.dataset.m,ex:[],nin:0,nout:0,auto:0};renderThCtl()});
-  $("m1").onclick=()=>fireDim();$("m2").onclick=()=>{TH.dim.auto=20};capDim()}
- if(a==="cc"){el.innerHTML=`<div class="sl"><span>晶格畸变 ΔQ</span><input type="range" id="c1" min="0.3" max="0.8" step="0.01" value="${TH.cc.dq}"><output id="c1o"></output></div><div class="sl"><span>温度</span><input type="range" id="c2" min="80" max="450" step="10" value="${TH.cc.T}"><output id="c2o"></output></div>`;
-  const c1=$("c1"),c2=$("c2"),c1o=$("c1o"),c2o=$("c2o");const u=()=>{TH.cc.dq=+c1.value;TH.cc.T=+c2.value;c1o.textContent=TH.cc.dq.toFixed(2);c2o.textContent=TH.cc.T+" K";TH.cc.nL=0;TH.cc.nQ=0;capCC()};c1.oninput=u;c2.oninput=u;u()}
- if(a==="hal"){el.innerHTML=`<div class="chips">${["Cl","Br","I"].map((x,i)=>`<button class="chip ${TH.hal.x===i?"on":""}" data-x="${i}">${x}</button>`).join("")}</div>`;
-  el.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{TH.hal.x=+b.dataset.x;renderThCtl()});capHal()}}
+function renderThCtl(){
+  const el=$("thCtl"),cap=$("thCap"),a=TH.act;
+  if(a==="d10"){
+    el.innerHTML=`<div class="chips"><button class="btn uv sm" id="d1">💡 照一束紫外光</button><button class="btn ghost sm" id="d2">⚠ 氧化成 Cu²⁺</button><button class="btn ghost sm" id="d3">🧪 加 H₃PO₂ 还原</button></div>`;
+    $("d1").onclick=()=>{if(TH.d10.st==="rest"){TH.d10.st="run";TH.d10.t0=performance.now()}};
+    $("d2").onclick=()=>{TH.d10.ox=true;TH.d10.st="rest";updThCap()};
+    $("d3").onclick=()=>{TH.d10.ox=false;updThCap()};
+  }else if(a==="dim"){
+    el.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="seg">${["3D","1D","0D"].map(m=>`<button class="${TH.dim.mode===m?"on":""}" data-m="${m}">${m==="3D"?"3D 连通":m==="1D"?"1D 链":"0D 孤立"}</button>`).join("")}</div>
+      <button class="btn uv sm" id="m1">💡 发 1 光子</button><button class="btn ghost sm" id="m2">⚡ 连发 20 个</button>
+      <span class="note">也可直接点格子激发</span></div>`;
+    el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{TH.dim={mode:b.dataset.m,ex:[],nin:0,nout:0,auto:0};renderThCtl()});
+    $("m1").onclick=()=>fireDim();$("m2").onclick=()=>{TH.dim.auto=20};
+  }else if(a==="cc"){
+    el.innerHTML=`<div class="sl"><span>晶格畸变 ΔQ</span><input type="range" id="c1" min="0.3" max="0.8" step="0.01" value="${TH.cc.dq}"><output id="c1o">${TH.cc.dq.toFixed(2)}</output></div>
+      <div class="sl"><span>温度 T</span><input type="range" id="c2" min="80" max="450" step="10" value="${TH.cc.T}"><output id="c2o">${TH.cc.T} K</output></div>`;
+    $("c1").oninput=e=>{TH.cc.dq=+e.target.value;$("c1o").textContent=TH.cc.dq.toFixed(2);updThCap()};
+    $("c2").oninput=e=>{TH.cc.T=+e.target.value;$("c2o").textContent=TH.cc.T+" K";updThCap()};
+  }else if(a==="hal"){
+    el.innerHTML=`<div class="seg">${["Cl","Br","I"].map((x,i)=>`<button class="${TH.hal.x===i?"on":""}" data-x="${i}">卤素 ${x}</button>`).join("")}</div>`;
+    el.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{TH.hal.x=+b.dataset.x;renderThCtl()});
+  }else{
+    const ms=[["ste","铜(I) 自陷激子 STE"],["qd","量子限域 CdSe/ZnS"],["band","钙钛矿带边 CsPbBr₃"],["tadf","有机 TADF 4CzIPN"],["after","陷阱长余辉 SrAl₂O₄"]];
+    el.innerHTML=`<div class="chips">${ms.map(([k,n])=>`<button class="chip ${TH.mech.k===k?"on":""}" data-mk="${k}">${n}</button>`).join("")}</div>`+
+      (TH.mech.k==="qd"?`<div class="sl" style="margin-top:8px"><span>量子点直径</span><input type="range" id="mqd" min="2.3" max="5.5" step="0.1" value="${TH.mech.sz}"><output id="mqdo">${TH.mech.sz.toFixed(1)} nm</output></div>`:"");
+    el.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{TH.mech.k=b.dataset.mk;renderThCtl()});
+    if($("mqd"))$("mqd").oninput=e=>{TH.mech.sz=+e.target.value;$("mqdo").textContent=TH.mech.sz.toFixed(1)+" nm"};
+  }
+  updThCap();
+}
+function updThCap(){
+  const cap=$("thCap"),a=TH.act;
+  if(a==="d10"){
+    cap.innerHTML=TH.d10.ox
+      ? `<b>Cu²⁺ (3d⁹)</b> 容易成为非辐射淬灭中心，导致效率骤降 ${cite("anm23")}；合成常加 H₃PO₂ 护住 Cu⁺。`
+      : `<b>Cu⁺ (3d¹⁰)</b> 激发后局部四面体发生结构弛豫（不同晶体变形方式不同，Cs₃Cu₂X₅ 激发态更对称 ${cite("cm20a")}），释放声子后发出能量更低的宽带光。`;
+  }else if(a==="dim"){
+    const d=TH.dim,eff=d.nin?Math.round(d.nout/Math.max(1,d.nin-d.ex.length)*100):0;
+    cap.innerHTML=`<b>${d.mode}</b> 模式：吸收 <span class="tag">${d.nin}</span> · 发光 <span class="tag ok">${d.nout}</span>（约 ${eff}% <span class="schem">示意</span>）。0D 强限域减少激子撞击缺陷 ${cite("jun18","lam25")}，但非辐射通道仍需压制 ${cite("li26")}。`;
+  }else if(a==="cc"){
+    const M=ccModel();
+    cap.innerHTML=`ΔQ 越大 → 斯托克斯位移越大（不自吸收），但势能面交点更低、更易热猝灭。例：CsCu₂I₃ 位移 1.54 eV ${cite("ami21")}，室温已热猝灭约半 ${cite("cm23")}。<span class="tag">发光比 ≈${Math.round((1-M.pq)*100)}%</span>`;
+  }else if(a==="hal"){
+    const x=["Cl","Br","I"][TH.hal.x];
+    cap.innerHTML=`当前 <b>${x}</b>：铅钙钛矿 CsPbX₃ 从 Cl→I <b>红移</b>（带隙变小 ${cite("prot15")}）；铜卤 Cs₃Cu₂X₅ 反而<b>蓝移</b>（520→445 nm），因颜色由自陷激子畸变主导 ${cite("cm20a","jun18")}。`;
+  }else{
+    cap.innerHTML={
+      ste:`<b>铜(I) STE</b>：激发态强晶格耦合 → 超大斯托克斯位移（>100 nm）、零自吸收、宽带暖光 ${cite("jun18","lam25")}。`,
+      qd:`<b>量子限域 CdSe/ZnS</b>：尺寸越小带隙越宽，2.3–5.5 nm 连续横跨可见光，FWHM ≤40 nm ${cite("hines96","dabb97")}。`,
+      band:`<b>带边激子 CsPbBr₃</b>：刚性晶格几乎不变形 → 极窄半峰宽（12–42 nm），但吸收与发射紧挨、易自吸收 ${cite("prot15")}。`,
+      tadf:`<b>TADF (4CzIPN / 部分 CuI 簇)</b>：极小单-三线态能隙（ΔE_ST = 0.08 eV），热活化反系间窜越收割 75% 暗三线态 ${cite("uoyama12","adom24")}。`,
+      after:`<b>陷阱长余辉 SrAl₂O₄:Eu²⁺,Dy³⁺</b>：光照充能进 Dy³⁺ 陷阱，关灯后室温热扰动缓慢释放，持续发 520 nm 绿光 ${cite("matsu96")}。`
+    }[TH.mech.k];
+  }
+}
 
-/* ---- ① d10 ---- */
-function capD10(){capSet(TH.d10.ox?
- `<b>Cu²⁺ 是 3d⁹</b>：少了一个电子。在铜卤化物里，Cu⁺ 被氧化成 Cu²⁺ 往往会削弱发光、降低稳定性，这是这类材料的老大难之一 ${cite("anm23")}。合成时常在 HX 溶液里加 H₃PO₂ 当还原剂，就是为了护住 Cu⁺。<span class="schem">示意</span>`:
- `<b>Cu⁺ 是 3d¹⁰</b>：5 个 d 轨道全填满。紫外光把一个电子激发上去后，铜在激发态里有点像「暂时变成了 d⁹」，原来舒服的 [CuX₄] 四面体变得不合身，于是<b>局部结构跟着变形</b>（常说「被压扁」；具体怎么变因材料而异，Cs₃Cu₂X₅ 里甚至变得更对称 ${cite("cm20a")}）。变形吃掉一部分能量，所以发出的光比吸收的光能量低、颜色更红。<span class="schem">示意</span>`)}
-function drawD10(c,w,h,now){const s=TH.d10,t=s.st==="run"?(now-s.t0)/1000:0;if(t>2.8){s.st="rest";s.n++}
- const lx=Math.min(w*0.45,330),bw=Math.min(40,(lx-40)/5.6),y0=250,y1=80,x0=24;
- c.fillStyle="#8f96a8";c.font="12px sans-serif";c.fillText(s.ox?"Cu²⁺  3d⁹":"Cu⁺  3d¹⁰",x0,y0+bw+18);c.fillText("激发态（含 Cu 4s/4p 成分）",x0,y1-14);
- c.strokeStyle="#5a6a90";c.strokeRect(x0+bw*2.3,y1,bw,bw);
- for(let i=0;i<5;i++){c.strokeRect(x0+i*bw*1.15,y0,bw,bw)}
- const up=t>0&&t<2.2,eY=up?(t<0.5?y0+bw/2-(y0-y1)*(t/0.5):(t>1.8?y1+bw/2+(y0-y1)*Math.min(1,(t-1.8)/0.4):y1+bw/2)):null;
- c.font=`${bw*0.6}px sans-serif`;c.textAlign="center";
- for(let i=0;i<5;i++){const cx=x0+i*bw*1.15+bw/2;c.fillStyle="#f2c86b";c.fillText("↑",cx-bw*0.18,y0+bw*0.72);
-  const missing=(i===4&&(s.ox||up));if(!missing)c.fillText("↓",cx+bw*0.18,y0+bw*0.72)}
- if(up&&!s.ox){const ex=t<0.5?x0+4*bw*1.15+bw/2+(x0+bw*2.3+bw/2-(x0+4*bw*1.15+bw/2))*(t/0.5):x0+bw*2.3+bw/2;
-  c.fillStyle="#fff";glow(c,ex,eY,18,[255,230,150],.6);c.fillStyle="#ffe9a8";c.fillText("●",ex,eY+bw*0.2);
-  if(t<0.5)wave(c,ex-120,eY+60,ex-10,eY+10,"rgba(180,140,255,.9)",now/60,4,2)}
- c.textAlign="left";
- if(s.ox&&s.st==="run"){c.fillStyle="#ff8a73";c.font="13px sans-serif";c.fillText("能量被耗散掉了……没有光",x0,y1+70)}
- // 右：四面体
- const cx=lx+(w-lx)/2,cy=170,R=Math.min(80,(w-lx)/3);let f=0;
- if(s.st==="run"&&!s.ox){f=t<0.5?0:t<1.2?(t-0.5)/0.7:t<1.8?1:Math.max(0,1-(t-1.8)/0.6)}
- const X=[[0,-1+0.45*f],[-0.95-0.15*f,0.45],[0.95+0.15*f,0.45],[0.15,0.25-0.1*f]];
- c.strokeStyle="rgba(200,180,255,.5)";c.lineWidth=2;X.forEach(p=>{c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+p[0]*R,cy+p[1]*R);c.stroke()});
- c.beginPath();[0,1,2,0].forEach((k,i)=>{const p=X[k];i?c.lineTo(cx+p[0]*R,cy+p[1]*R):c.moveTo(cx+p[0]*R,cy+p[1]*R)});c.strokeStyle="rgba(200,180,255,.25)";c.stroke();
- X.forEach((p,i)=>{glow(c,cx+p[0]*R,cy+p[1]*R,i===3?24:20,[170,120,255],.5);c.fillStyle="#b28cff";c.beginPath();c.arc(cx+p[0]*R,cy+p[1]*R,i===3?13:11,0,7);c.fill()});
- c.fillStyle=s.ox?"#4fc3c9":"#e39a4f";c.beginPath();c.arc(cx,cy,10,0,7);c.fill();
- c.fillStyle="#fff";c.font="11px sans-serif";c.fillText(s.ox?"Cu²⁺":"Cu⁺",cx-12,cy+26);c.fillText("X⁻",cx+X[2][0]*R+12,cy+X[2][1]*R);
- c.fillStyle="#8f96a8";c.fillText("[CuX₄] 四面体",cx-36,cy+R+30);
- if(f>0.3&&t<1.8){c.fillStyle="#f2c86b";c.font="13px sans-serif";c.fillText("变形中……（自陷）",cx-50,cy-R-14)}
- if(t>1.8&&t<2.8&&!s.ox){const k=(t-1.8)/1;const col=wlColor(560);wave(c,cx+20,cy,cx+20+(w-cx)*k,cy-60*k,rgbs(col),now/50,5,2.5)}
- c.fillStyle="#8f96a8";c.font="12px sans-serif";c.fillText("发出的光子："+s.n,w-120,h-10)}
-
-/* ---- ② 维度 ---- */
+/* --- 原理绘制函数 --- */
 const DCOL=9,DROW=5,DEF=[[2,1],[6,3],[4,0],[7,1],[1,4]];
-function dimGeo(w){const gx=(w-40)/DCOL,gy=56;return{gx,gy,ox:20+gx/2,oy:50}}
-function isDef(i,j){return DEF.some(d=>d[0]===i&&d[1]===j)}
-function fireDim(i,j){const d=TH.dim;if(i==null){i=Math.floor(Math.random()*DCOL);j=Math.floor(Math.random()*DROW)}d.nin++;d.ex.push({i,j,st:"in",t:performance.now(),last:performance.now(),path:[[i,j]]});capDim()}
-function capDim(){const d=TH.dim,eff=d.nin?Math.round(d.nout/Math.max(1,d.nin-d.ex.length)*100):0;
- const txt={"3D":"无机骨架<b>连成一片</b>：激子（电子–空穴对）可以到处跑，很容易撞上缺陷（×）把能量变成热。",
-  "1D":"无机部分连成<b>一维链</b>：激子只能沿链跑，碰到缺陷的机会少了。",
-  "0D":"每个 Cu–X 单元被有机阳离子（灰色）<b>彼此隔开</b>：激子被关在一个单元里，跑不到缺陷那里，就地让结构变形（自陷）后发光。"}[d.mode];
- capSet(`${txt}<br>吸收 <span class="kv">${d.nin}</span> 个光子，发出 <span class="kv">${d.nout}</span> 个（本模式下约 <span class="kv">${eff}%</span>）<span class="schem">示意</span><br><span class="note">低维、强限域是这类材料常见高效率的重要原因之一 ${cite("jun18","lam25")}，但不是唯一因素：CsCu₂I₃（1D）和长链铵的 0D 样品都有各自的损耗通道 ${cite("cm23","li26")}。</span>`)}
+const dimGeo=w=>({gx:(w-40)/DCOL,gy:54,ox:20+(w-40)/DCOL/2,oy:48});
+const isDef=(i,j)=>DEF.some(d=>d[0]===i&&d[1]===j);
+function fireDim(i,j){const d=TH.dim;if(i==null){i=Math.floor(Math.random()*DCOL);j=Math.floor(Math.random()*DROW)}d.nin++;d.ex.push({i,j,st:"in",t:performance.now(),last:performance.now()});updThCap()}
 function nbrs(i,j){const m=TH.dim.mode,n=[];if(m==="0D")return n;[[1,0],[-1,0]].concat(m==="3D"?[[0,1],[0,-1]]:[]).forEach(([a,b])=>{const x=i+a,y=j+b;if(x>=0&&x<DCOL&&y>=0&&y<DROW)n.push([x,y])});return n}
-function drawDim(c,w,h,now){const d=TH.dim,{gx,gy,ox,oy}=dimGeo(w),m=d.mode;
- if(d.auto>0&&(!drawDim.la||now-drawDim.la>180)){drawDim.la=now;d.auto--;fireDim()}
- const P=(i,j)=>[ox+i*gx,oy+j*gy];
- if(m!=="3D"){c.fillStyle="rgba(120,130,150,.22)";for(let j=0;j<DROW;j++)for(let i=0;i<DCOL;i++){const[x,y]=P(i,j);
-  if(m==="1D"){if(j<DROW-1){c.beginPath();c.ellipse(x,y+gy/2,gx*0.45,8,0,0,7);c.fill()}}else{c.beginPath();c.arc(x+gx/2,y+gy/2,9,0,7);c.fill();c.beginPath();c.arc(x+gx/2,y,6,0,7);c.fill();c.beginPath();c.arc(x,y+gy/2,6,0,7);c.fill()}}}
- c.strokeStyle="rgba(227,154,79,.55)";c.lineWidth=3;for(let j=0;j<DROW;j++)for(let i=0;i<DCOL;i++){const[x,y]=P(i,j);nbrs(i,j).forEach(([a,b])=>{if(a>i||b>j){const[x2,y2]=P(a,b);c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}})}
- const trap={};d.ex.forEach(e=>{if(e.st==="trap"||e.st==="emit")trap[e.i+","+e.j]=Math.min(1,(now-e.t)/400)});
- for(let j=0;j<DROW;j++)for(let i=0;i<DCOL;i++){const[x,y]=P(i,j),tr=trap[i+","+j]||0,r=11-4*tr;
-  c.fillStyle="#b28cff";[[0,-1],[1,0],[0,1],[-1,0]].forEach(([a,b])=>{c.beginPath();c.arc(x+a*r,y+b*r,4.5,0,7);c.fill()});
-  c.fillStyle="#e39a4f";c.beginPath();c.arc(x,y,4,0,7);c.fill();
-  if(isDef(i,j)){c.strokeStyle="#ff5a4a";c.lineWidth=2;c.beginPath();c.moveTo(x-8,y-8);c.lineTo(x+8,y+8);c.moveTo(x+8,y-8);c.lineTo(x-8,y+8);c.stroke()}}
- const col=wlColor(565);
- d.ex.forEach(e=>{const[x,y]=P(e.i,e.j),age=now-e.t;
-  if(e.st==="in"){const k=Math.min(1,age/350);wave(c,x-60+60*k,y-50+50*k-20,x,y,"rgba(180,140,255,.9)",now/50,3,2);if(k>=1){e.st=isDef(e.i,e.j)?"dead":(m==="0D"?"trap":"walk");e.t=now;e.last=now}}
-  else if(e.st==="walk"){const R=m==="3D"?30:22;c.save();c.translate(x,y);if(m==="1D")c.scale(1.6,0.6);glow(c,0,0,R,[255,240,170],.55);c.restore();
-   if(now-e.last>160){e.last=now;if(Math.random()<(m==="3D"?0.1:0.2)){e.st="trap";e.t=now}else{const n=nbrs(e.i,e.j);const q=n[Math.floor(Math.random()*n.length)];e.i=q[0];e.j=q[1];if(isDef(e.i,e.j)){e.st="dead";e.t=now}}}}
-  else if(e.st==="trap"){glow(c,x,y,14,[255,240,170],.8);if(age>500){e.st="emit";e.t=now}}
-  else if(e.st==="emit"){const k=age/700;wave(c,x,y,x+50*k+10,y-70*k-10,rgbs(col,1-k*0.5),now/40,4,2.5);if(k>=1){e.st="gone";d.nout++;capDim()}}
-  else if(e.st==="dead"){const k=age/600;c.fillStyle=`rgba(255,110,80,${1-k})`;c.font="12px sans-serif";c.fillText("热 ~",x+6,y-10-14*k);if(k>=1){e.st="gone";capDim()}}});
- d.ex=d.ex.filter(e=>e.st!=="gone");
- c.fillStyle="#8f96a8";c.font="12px sans-serif";c.fillText("● Cu  ● X  ✕ 缺陷"+(m!=="3D"?"  灰色＝有机阳离子":""),14,h-12)}
+function ccModel(){const q=TH.cc.dq,T=TH.cc.T,f=(q*q-0.09)/0.55,Eem=3.2-1.1*f,Eab=3.5+0.7*f,Ea=(1-q*q)**2/(4*q*q)*0.5,kT=8.617e-5*T,z=30*Math.exp(-Ea/kT),pq=z/(1+z);return{q,T,Eem,Eab,Ea,pq,lem:1240/Eem,lab:1240/Eab,wid:0.08+0.45*q*Math.sqrt(T/300)}}
 
-/* ---- ③ 位形坐标图 ---- */
-function ccModel(){const q=TH.cc.dq,T=TH.cc.T,f=(q*q-0.09)/0.55,Eem=3.2-1.1*f,Eab=3.5+0.7*f,Ea=(1-q*q)**2/(4*q*q)*0.5,kT=8.617e-5*T,z=30*Math.exp(-Ea/kT),pq=z/(1+z);
- return{q,T,Eem,Eab,Ea,pq,lem:1240/Eem,lab:1240/Eab,wid:0.08+0.45*q*Math.sqrt(T/300)}}
-function capCC(){const M=ccModel();capSet(`横轴是原子位置（晶格畸变），纵轴是能量。小球＝电子状态：<b>吸收</b>（紫箭头，在基态位置竖直跳上去）→ 在激发态里<b>滚到新的最低点</b>（晶格变形＝自陷，放热）→ <b>发光</b>（彩箭头，竖直落下，能量更小）。
- ΔQ 越大：斯托克斯位移越大、光谱越宽、吸收和发射几乎不重叠（不自吸收）；但两条曲线的交点也越低，<b>升温时激子更容易从交点「溜」回基态变成热</b>（热猝灭）。
- <br>此刻：吸收 ≈<span class="kv">${Math.round(M.lab)} nm</span>，发射 ≈<span class="kv">${Math.round(M.lem)} nm</span>，斯托克斯位移 ≈<span class="kv">${(M.Eab-M.Eem).toFixed(2)} eV</span>，发光比例 ≈<span class="kv">${Math.round((1-M.pq)*100)}%</span> <span class="schem">示意模型，不对应具体材料</span>
- <br><span class="note">真实例子：CsCu₂I₃ 斯托克斯位移 1.54 eV ${cite("ami21")}，室温下已被热猝灭约一半 ${cite("cm23")}。</span>`)}
-function drawCC(c,w,h,now){const M=ccModel(),q=M.q,S0=TH.cc,nar=w<560;const L=40,R=nar?w-10:Math.min(w*0.62,w-170),T=16,B=nar?196:h-28;
- const Qmin=-1.2,Qmax=2.2,Emax=2.7,X=Q=>L+(Q-Qmin)/(Qmax-Qmin)*(R-L),Y=E=>B-(E+0.05)/(Emax+0.05)*(B-T);
- c.strokeStyle="#33405c";c.lineWidth=1;c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
- c.fillStyle="#8f96a8";c.font="11px sans-serif";c.fillText("能量",L+4,T+10);c.fillText("晶格畸变 Q →",R-80,B+16);
- const curve=(fn,col)=>{c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();let st=false;for(let Q=Qmin;Q<=Qmax;Q+=0.02){const E=fn(Q);if(E>Emax){st=false;continue}st?c.lineTo(X(Q),Y(E)):c.moveTo(X(Q),Y(E));st=true}c.stroke()};
- curve(Q=>Q*Q,"#7d8fb8");curve(Q=>1+(Q-q)*(Q-q),"#f2c86b");
- c.fillStyle="#7d8fb8";c.fillText("基态",X(-1.1),Y(1.25));c.fillStyle="#f2c86b";c.fillText("激发态",X(q-1.1),Y(2.25));
- const Qs=(1+q*q)/(2*q),Es=Qs*Qs;if(Es<Emax){c.fillStyle="#ff8a73";c.beginPath();c.arc(X(Qs),Y(Es),4,0,7);c.fill();c.fillText("交点",X(Qs)+6,Y(Es))}
- const D=[0.55,0.9,0.7,0.6],tot=D.reduce((a,b)=>a+b);let t=(now-S0.t0)/1000;if(t>tot||t<0){S0.t0=now;t=0;S0.quench=Math.random()<M.pq;S0.quench?S0.nQ++:S0.nL++}
- let bx,by;const emCol=wlColor(Math.min(700,Math.max(380,M.lem)));
- if(t<D[0]){const k=t/D[0];bx=X(0);by=Y(k*(1+q*q));c.strokeStyle="#b28cff";c.lineWidth=3;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(0),by);c.stroke()}
- else if(t<D[0]+D[1]){const k=(t-D[0])/D[1],Q=q*k;bx=X(Q);by=Y(1+(Q-q)**2);if(k>0.3)for(let i=0;i<3;i++){c.fillStyle=`rgba(255,140,90,${0.6-k*0.4})`;c.fillText("~",X(Q)-10+i*8,Y(1+(Q-q)**2)+20+Math.sin(now/90+i)*3)}}
- else if(t<D[0]+D[1]+D[2]){const k=(t-D[0]-D[1])/D[2];
-  if(!S0.quench){bx=X(q);by=Y(1-k*(1-q*q));c.strokeStyle=rgbs(emCol);c.lineWidth=3;c.beginPath();c.moveTo(X(q),Y(1));c.lineTo(X(q),by);c.stroke();wave(c,X(q),Y((1+q*q)/2),X(q)+60,Y((1+q*q)/2)-30,rgbs(emCol,1-k),now/40,4,2)}
-  else{const Q=q+(Qs-q)*k;bx=X(Q);by=Y(Math.min(Emax,1+(Q-q)**2));c.fillStyle="#ff8a73";c.fillText("热 → 晶格振动",X(q)+10,Y(1)+18)}}
- else{const k=(t-D[0]-D[1]-D[2])/D[3],Q0=S0.quench?Qs:q,Q=Q0*(1-k);bx=X(Q);by=Y(Math.min(Emax,Q*Q))}
- glow(c,bx,by,16,[255,255,255],.5);c.fillStyle="#fff";c.beginPath();c.arc(bx,by,6,0,7);c.fill();
- // 右：光谱 + 亮度
- const sl=nar?40:R+24,sr=w-12,sb=nar?h-62:B-60,st=nar?B+40:T+20,BB=nar?h:B;c.strokeStyle="#33405c";c.beginPath();c.moveTo(sl,sb);c.lineTo(sr,sb);c.stroke();
- c.fillStyle="#8f96a8";c.fillText("光谱（示意）",sl,st-12);c.fillText("280",sl-6,sb+14);c.fillText("750 nm",sr-36,sb+14);
- const xs=l=>sl+(l-280)/(750-280)*(sr-sl);
- const band=(fn,col)=>{c.beginPath();c.moveTo(xs(280),sb);for(let l=280;l<=750;l+=3)c.lineTo(xs(l),sb-(sb-st)*fn(l));c.lineTo(xs(750),sb);c.fillStyle=col;c.fill()};
- band(l=>Math.exp(-0.5*((1240/l-M.Eab)/0.12)**2),"rgba(178,140,255,.55)");
- band(l=>(1-M.pq)*Math.exp(-0.5*((1240/l-M.Eem)/M.wid)**2),rgbs(emCol,.7));
- c.fillStyle="#b28cff";c.fillText("吸收",xs(M.lab)-12,st-4);c.fillStyle=rgbs(emCol);c.fillText("发射",xs(M.lem)-12,st+12);
- c.fillStyle="#8f96a8";c.fillText("亮度",sl,BB-28);c.fillStyle="#1a2132";c.fillRect(sl+34,BB-38,sr-sl-34,12);c.fillStyle=rgbs(emCol);c.fillRect(sl+34,BB-38,(sr-sl-34)*(1-M.pq),12);
- c.fillStyle="#8f96a8";c.fillText(`发光 ${S0.nL} · 变成热 ${S0.nQ}`,sl,BB-6)}
+function drawTheory(now){
+  const cv=$("thCv"),{c,w,h}=fitCv(cv),T=tc();c.clearRect(0,0,w,h);
+  if(TH.act==="d10"){
+    const s=TH.d10,t=s.st==="run"?(now-s.t0)/1000:0;if(t>2.8){s.st="rest";s.n++}
+    const lx=Math.min(w*0.46,340),bw=Math.min(38,(lx-44)/5.6),y0=238,y1=78,x0=24;
+    c.fillStyle=T.ink2;c.font="12px sans-serif";c.fillText(s.ox?"Cu²⁺ · 3d⁹（缺电子）":"Cu⁺ · 3d¹⁰（满壳层）",x0,y0+bw+20);c.fillText("激发态（Cu 4s/4p）",x0,y1-12);
+    c.strokeStyle=T.glass;c.lineWidth=1.5;c.strokeRect(x0+bw*2.2,y1,bw,bw);
+    for(let i=0;i<5;i++)c.strokeRect(x0+i*bw*1.15,y0,bw,bw);
+    const up=t>0&&t<2.2,eY=up?(t<0.5?y0+bw/2-(y0-y1)*(t/0.5):(t>1.8?y1+bw/2+(y0-y1)*Math.min(1,(t-1.8)/0.4):y1+bw/2)):null;
+    c.font=`${bw*0.58}px sans-serif`;c.textAlign="center";
+    for(let i=0;i<5;i++){const cx=x0+i*bw*1.15+bw/2;c.fillStyle=T.acc;c.fillText("↑",cx-bw*0.18,y0+bw*0.72);if(!(i===4&&(s.ox||up)))c.fillText("↓",cx+bw*0.18,y0+bw*0.72)}
+    if(up&&!s.ox){
+      const ex=t<0.5?x0+4*bw*1.15+bw/2+(x0+bw*2.2-x0-4*bw*1.15)*(t/0.5):x0+bw*2.2+bw/2;
+      glow(c,ex,eY,18,[224,164,88],.55);c.fillStyle=T.acc;c.fillText("●",ex,eY+bw*0.2);
+      if(t<0.5)wave(c,ex-90,eY+45,ex-10,eY+8,"#8b5cf6",now/60,4,2);
+    }
+    c.textAlign="left";
+    if(s.ox&&s.st==="run"){c.fillStyle="#dc2626";c.font="12.5px sans-serif";c.fillText("能量变为晶格热耗散…无光",x0,y1+72)}
+    const cx=lx+(w-lx)/2,cy=165,R=Math.min(76,(w-lx)/3.1);
+    const f=(s.st==="run"&&!s.ox)?(t<0.5?0:t<1.2?(t-0.5)/0.7:t<1.8?1:Math.max(0,1-(t-1.8)/0.6)):0;
+    const X=[[0,-1+0.45*f],[-0.95-0.15*f,0.45],[0.95+0.15*f,0.45],[0.15,0.25-0.1*f]];
+    c.strokeStyle=isDark()?"rgba(159,133,255,.45)":"rgba(109,74,255,.4)";c.lineWidth=2;
+    X.forEach(p=>{c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+p[0]*R,cy+p[1]*R);c.stroke()});
+    X.forEach((p,i)=>{glow(c,cx+p[0]*R,cy+p[1]*R,20,[139,92,246],.35);c.fillStyle="#8b5cf6";c.beginPath();c.arc(cx+p[0]*R,cy+p[1]*R,i===3?12:10,0,7);c.fill()});
+    c.fillStyle=s.ox?"#0ea5e9":T.acc;c.beginPath();c.arc(cx,cy,10,0,7);c.fill();
+    c.fillStyle=T.ink;c.font="600 11.5px sans-serif";c.fillText(s.ox?"Cu²⁺":"Cu⁺",cx-11,cy+25);
+    if(f>0.3&&t<1.8){c.fillStyle=T.acc;c.font="600 12.5px sans-serif";c.fillText("激发态结构弛豫（自陷）",cx-64,cy-R-14)}
+    if(t>1.8&&t<2.8&&!s.ox){const k=(t-1.8);wave(c,cx+18,cy,cx+18+(w-cx-20)*k,cy-55*k,rgbs(wlColor(560)),now/50,4.5,2.4)}
+    c.fillStyle=T.mute;c.font="12px sans-serif";c.fillText("累计光子："+s.n,w-110,h-12);
+  }else if(TH.act==="dim"){
+    const d=TH.dim,{gx,gy,ox,oy}=dimGeo(w),m=d.mode,P=(i,j)=>[ox+i*gx,oy+j*gy];
+    if(d.auto>0&&(!drawTheory._la||now-drawTheory._la>160)){drawTheory._la=now;d.auto--;fireDim()}
+    if(m!=="3D"){
+      c.fillStyle=isDark()?"rgba(160,160,175,.14)":"rgba(100,100,115,.12)";
+      for(let j=0;j<DROW;j++)for(let i=0;i<DCOL;i++){const[x,y]=P(i,j);
+        if(m==="1D"){if(j<DROW-1){c.beginPath();c.ellipse(x,y+gy/2,gx*.44,7,0,0,7);c.fill()}}
+        else{c.beginPath();c.arc(x+gx/2,y+gy/2,8,0,7);c.fill();c.beginPath();c.arc(x+gx/2,y,5,0,7);c.fill()}}
+    }
+    c.strokeStyle=rgbs([210,145,75],.5);c.lineWidth=2.5;
+    for(let j=0;j<DROW;j++)for(let i=0;i<DCOL;i++){const[x,y]=P(i,j);nbrs(i,j).forEach(([a,b])=>{if(a>i||b>j){const[x2,y2]=P(a,b);c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}})}
+    const trap={};d.ex.forEach(e=>{if(e.st==="trap"||e.st==="emit")trap[e.i+","+e.j]=Math.min(1,(now-e.t)/380)});
+    for(let j=0;j<DROW;j++)for(let i=0;i<DCOL;i++){
+      const[x,y]=P(i,j),tr=trap[i+","+j]||0,r=10.5-3.5*tr;
+      c.fillStyle="#8b5cf6";[[0,-1],[1,0],[0,1],[-1,0]].forEach(([a,b])=>{c.beginPath();c.arc(x+a*r,y+b*r,4,0,7);c.fill()});
+      c.fillStyle=T.acc;c.beginPath();c.arc(x,y,3.8,0,7);c.fill();
+      if(isDef(i,j)){c.strokeStyle="#ef4444";c.lineWidth=2;c.beginPath();c.moveTo(x-7,y-7);c.lineTo(x+7,y+7);c.moveTo(x+7,y-7);c.lineTo(x-7,y+7);c.stroke()}
+    }
+    const col=wlColor(565);
+    d.ex.forEach(e=>{
+      const[x,y]=P(e.i,e.j),age=now-e.t;
+      if(e.st==="in"){const k=Math.min(1,age/320);wave(c,x-50+50*k,y-45+45*k-16,x,y,"#8b5cf6",now/50,3,1.8);if(k>=1){e.st=isDef(e.i,e.j)?"dead":(m==="0D"?"trap":"walk");e.t=now;e.last=now}}
+      else if(e.st==="walk"){glow(c,x,y,m==="3D"?26:19,[224,164,88],.55);if(now-e.last>150){e.last=now;if(Math.random()<(m==="3D"?0.1:0.22)){e.st="trap";e.t=now}else{const n=nbrs(e.i,e.j),q=n[Math.floor(Math.random()*n.length)];e.i=q[0];e.j=q[1];if(isDef(e.i,e.j)){e.st="dead";e.t=now}}}}
+      else if(e.st==="trap"){glow(c,x,y,15,[224,164,88],.8);if(age>460){e.st="emit";e.t=now}}
+      else if(e.st==="emit"){const k=age/650;wave(c,x,y,x+45*k+10,y-65*k-10,rgbs(col,1-k*.5),now/40,3.8,2.4);if(k>=1){e.st="gone";d.nout++;updThCap()}}
+      else if(e.st==="dead"){const k=age/550;c.fillStyle=`rgba(239,68,68,${1-k})`;c.font="12px sans-serif";c.fillText("热",x+6,y-8-14*k);if(k>=1){e.st="gone";updThCap()}}
+    });
+    d.ex=d.ex.filter(e=>e.st!=="gone");
+    c.fillStyle=T.mute;c.font="11.5px sans-serif";c.fillText("橙点 Cu · 紫点 X · 红叉 缺陷 · 灰块 隔离阳离子",14,h-10);
+  }else if(TH.act==="cc"){
+    const M=ccModel(),q=M.q,S0=TH.cc,nar=w<540,L=36,R=nar?w-14:Math.min(w*0.62,w-180),Top=18,B=nar?190:h-28;
+    const Qmin=-1.2,Qmax=2.2,Emax=2.7,X=Q=>L+(Q-Qmin)/(Qmax-Qmin)*(R-L),Y=E=>B-(E+0.05)/(Emax+0.05)*(B-Top);
+    c.strokeStyle=T.line;c.lineWidth=1;c.beginPath();c.moveTo(L,Top);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle=T.mute;c.font="11px sans-serif";c.fillText("能量",L+5,Top+10);c.fillText("晶格畸变 Q →",R-78,B+16);
+    const curve=(fn,col)=>{c.strokeStyle=col;c.lineWidth=2.3;c.beginPath();let st=false;for(let Q=Qmin;Q<=Qmax;Q+=0.02){const E=fn(Q);if(E>Emax){st=false;continue}st?c.lineTo(X(Q),Y(E)):c.moveTo(X(Q),Y(E));st=true}c.stroke()};
+    curve(Q=>Q*Q,T.glass);curve(Q=>1+(Q-q)**2,T.acc);
+    c.fillStyle=T.ink2;c.fillText("基态",X(-1.1),Y(1.2));c.fillStyle=T.acc;c.fillText("激发态",X(q-1.05),Y(2.2));
+    const Qs=(1+q*q)/(2*q),Es=Qs*Qs;if(Es<Emax){c.fillStyle="#ef4444";c.beginPath();c.arc(X(Qs),Y(Es),4,0,7);c.fill();c.fillText("热交点",X(Qs)+6,Y(Es)+3)}
+    const D=[0.5,0.85,0.65,0.55],tot=2.55;let t=(now-S0.t0)/1000;if(t>tot||t<0){S0.t0=now;t=0;S0.quench=Math.random()<M.pq;S0.quench?S0.nQ++:S0.nL++}
+    let bx,by;const emCol=wlColor(Math.min(700,Math.max(380,M.lem)));
+    if(t<D[0]){const k=t/D[0];bx=X(0);by=Y(k*(1+q*q));c.strokeStyle="#8b5cf6";c.lineWidth=2.8;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(0),by);c.stroke()}
+    else if(t<D[0]+D[1]){const k=(t-D[0])/D[1],Q=q*k;bx=X(Q);by=Y(1+(Q-q)**2)}
+    else if(t<D[0]+D[1]+D[2]){const k=(t-D[0]-D[1])/D[2];if(!S0.quench){bx=X(q);by=Y(1-k*(1-q*q));c.strokeStyle=rgbs(emCol);c.lineWidth=2.8;c.beginPath();c.moveTo(X(q),Y(1));c.lineTo(X(q),by);c.stroke();wave(c,X(q),Y((1+q*q)/2),X(q)+55,Y((1+q*q)/2)-26,rgbs(emCol,1-k),now/40,3.8,2)}else{const Q=q+(Qs-q)*k;bx=X(Q);by=Y(Math.min(Emax,1+(Q-q)**2));c.fillStyle="#ef4444";c.fillText("热淬灭",X(q)+8,Y(1)+16)}}
+    else{const k=(t-D[0]-D[1]-D[2])/D[3],Q0=S0.quench?Qs:q,Q=Q0*(1-k);bx=X(Q);by=Y(Math.min(Emax,Q*Q))}
+    c.fillStyle=T.ink;c.beginPath();c.arc(bx,by,5.5,0,7);c.fill();
+    // 右侧小光谱
+    const sl=nar?36:R+24,sr=w-14,sb=nar?h-48:B-52,st=nar?B+38:Top+20;
+    c.strokeStyle=T.line;c.beginPath();c.moveTo(sl,sb);c.lineTo(sr,sb);c.stroke();
+    c.fillStyle=T.mute;c.fillText("吸收 / 发射光谱（示意）",sl,st-8);
+    const xs=l=>sl+(l-280)/470*(sr-sl);
+    const band=(fn,col)=>{c.beginPath();c.moveTo(xs(280),sb);for(let l=280;l<=750;l+=3)c.lineTo(xs(l),sb-(sb-st)*fn(l));c.lineTo(xs(750),sb);c.fillStyle=col;c.fill()};
+    band(l=>Math.exp(-0.5*((1240/l-M.Eab)/0.12)**2),"rgba(139,92,246,.45)");
+    band(l=>(1-M.pq)*Math.exp(-0.5*((1240/l-M.Eem)/M.wid)**2),rgbs(emCol,.7));
+    c.fillStyle=T.mute;c.fillText(`发光 ${S0.nL} · 热耗散 ${S0.nQ}`,sl,sb+24);
+  }else if(TH.act==="hal"){
+    const x=TH.hal.x,pv=[410,513,690][x],cu=[520,470,445][x];
+    [[`CsPb${["Cl","Br","I"][x]}₃（铅钙钛矿）`,pv,w*0.28,"cube"],[`Cs₃Cu₂${["Cl","Br","I"][x]}₅（铜卤化物）`,cu,w*0.72,"hex"]].forEach(([n,l,cx,sh])=>{
+      const col=wlColor(l),p=0.78+0.22*Math.sin(now/300);glow(c,cx,136,84,col,0.45*p);
+      drawCrystal(c,cx,136,sh,rgbs(col,.88),isDark()?"#fff":"#222");
+      c.fillStyle=T.ink;c.font="600 13.5px sans-serif";c.textAlign="center";c.fillText(n,cx,222);c.textAlign="left";
+    });
+    const L=30,R=w-30,Y=272;for(let l=400;l<=700;l+=3){c.fillStyle=rgbs(wlColor(l),.85);c.fillRect(L+(l-400)/300*(R-L),Y,(R-L)/100+1,9)}
+    c.fillStyle=T.mute;c.font="11px sans-serif";c.fillText("400 nm",L,Y+24);c.fillText("700 nm",R-38,Y+24);
+    [[pv,"钙钛矿"],[cu,"铜卤"]].forEach(([l,n],i)=>{const px=L+(Math.min(700,l)-400)/300*(R-L);c.fillStyle=T.ink;c.beginPath();c.moveTo(px,Y-2);c.lineTo(px-5,Y-10);c.lineTo(px+5,Y-10);c.fill();c.fillText(n,px-14,Y-14-i*12)});
+    c.fillStyle=T.ink2;c.font="12.5px sans-serif";c.fillText("Cl → Br → I：钙钛矿变红 →   |   ← 铜卤化物变蓝",18,24);
+  }else{
+    // ⑤ 经典发光机制全景动画
+    const k=TH.mech.k,cx=w/2,cy=h/2;
+    if(k==="qd"){
+      const sz=TH.mech.sz,nm=Math.round(468+(sz-2.3)/3.2*162),col=wlColor(nm),rad=20+(sz-2.3)/3.2*40;
+      glow(c,w*0.32,cy,rad+48,col,.48);
+      c.fillStyle=rgbs(col,.85);c.beginPath();c.arc(w*0.32,cy,rad,0,7);c.fill();
+      c.strokeStyle=T.ink2;c.lineWidth=2.5;c.setLineDash([4,4]);c.beginPath();c.arc(w*0.32,cy,rad+7,0,7);c.stroke();c.setLineDash([]);
+      c.fillStyle=T.ink;c.font="600 13px sans-serif";c.textAlign="center";c.fillText(`CdSe 核 ${sz.toFixed(1)} nm + ZnS 壳`,w*0.32,cy+rad+28);c.textAlign="left";
+      // 右侧能隙柱
+      const bx=w*0.64,gap=160-(sz-2.3)/3.2*75;
+      c.fillStyle=T.sf3||T.line;c.fillRect(bx,cy+gap/2,90,34);c.fillRect(bx,cy-gap/2-34,90,34);
+      c.strokeStyle=rgbs(col);c.lineWidth=3;c.beginPath();c.moveTo(bx+45,cy-gap/2);c.lineTo(bx+45,cy+gap/2);c.stroke();
+      wave(c,bx+55,cy,bx+125,cy-18,rgbs(col),now/50,4,2.4);
+      c.fillStyle=T.ink;c.fillText(`带隙 ∝ 1/R² → ≈${nm} nm`,bx-8,cy+gap/2+54);
+    }else if(k==="tadf"){
+      const s0=255,s1=88,t1=116,xl=w*0.26,xr=w*0.68;
+      [[xl,s0,"S₀ 基态"],[xl,s1,"S₁ 单重态 (25%)"],[xr,t1,"T₁ 三线态 (75%)"]].forEach(([x,y,lb])=>{
+        c.strokeStyle=T.ink;c.lineWidth=3;c.beginPath();c.moveTo(x-52,y);c.lineTo(x+52,y);c.stroke();
+        c.fillStyle=T.ink2;c.font="12px sans-serif";c.fillText(lb,x-48,y-9);
+      });
+      // RISC 箭头（热能把 T1 推回 S1）
+      const p=(now/1400)%1,px=xr+(xl-xr)*p,py=t1+(s1-t1)*p-Math.sin(p*Math.PI)*24;
+      c.strokeStyle=T.acc;c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(xr-50,t1);c.quadraticCurveTo((xl+xr)/2,s1-30,xl+52,s1);c.stroke();c.setLineDash([]);
+      glow(c,px,py,16,[224,164,88],.7);c.fillStyle=T.acc;c.beginPath();c.arc(px,py,5,0,7);c.fill();
+      c.fillStyle=T.acc;c.font="600 12px sans-serif";c.fillText("热活化 RISC (ΔE_ST = 0.08 eV)",(xl+xr)/2-82,s1-28);
+      const em=wlColor(507);c.strokeStyle=rgbs(em);c.lineWidth=3;c.beginPath();c.moveTo(xl,s1+4);c.lineTo(xl,s0-4);c.stroke();
+      wave(c,xl-15,(s1+s0)/2,xl-95,(s1+s0)/2-20,rgbs(em),now/45,4,2.4);
+    }else if(k==="after"){
+      const vb=260,cb=80,tr=126,em=wlColor(520);
+      c.strokeStyle=T.line;c.lineWidth=2;c.strokeRect(40,vb,w-80,26);c.strokeRect(40,cb-26,w-80,26);
+      c.fillStyle=T.ink2;c.font="12px sans-serif";c.fillText("导带 CB",50,cb-9);c.fillText("价带 VB（Eu²⁺ 基态）",50,vb+17);
+      // Dy3+ 陷阱
+      c.strokeStyle=T.acc;c.lineWidth=3;c.beginPath();c.moveTo(w*0.58,tr);c.lineTo(w*0.76,tr);c.stroke();
+      c.fillStyle=T.acc;c.fillText("Dy³⁺ 陷阱能级（蓄能）",w*0.56,tr-10);
+      for(let i=0;i<5;i++){
+        const ph=((now/2600)+i/5)%1;let x,y;
+        if(ph<0.3){x=w*0.3+w*0.36*(ph/0.3);y=cb+(tr-cb)*(ph/0.3)}
+        else if(ph<0.65){x=w*0.66+Math.sin(now/120+i)*8;y=tr-4}
+        else{const k2=(ph-0.65)/0.35;x=w*0.66-w*0.36*k2;y=tr-20*Math.sin(k2*Math.PI)+(vb-tr)*k2}
+        glow(c,x,y,14,em,.55);c.fillStyle=rgbs(em);c.beginPath();c.arc(x,y,4.5,0,7);c.fill();
+      }
+      wave(c,w*0.3,170,w*0.3-80,150,rgbs(em),now/55,4,2.3);
+      c.fillStyle=T.ink;c.fillText("关灯后缓慢释放 → 持续 520 nm 绿光",w*0.18,308);
+    }else if(k==="band"){
+      const em=wlColor(513);
+      // 刚性垂直能带 + 窄谱
+      c.strokeStyle=T.line;c.lineWidth=2;c.beginPath();for(let q=-1;q<=1;q+=0.05){const x=w*0.32+q*90,y=250-q*q*60;q===-1?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+      c.strokeStyle=rgbs(em);c.beginPath();for(let q=-1;q<=1;q+=0.05){const x=w*0.32+q*90,y=110-q*q*60;q===-1?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+      const k2=(now/1000)%1,by=110+k2*140;
+      c.strokeStyle=rgbs(em);c.lineWidth=3;c.beginPath();c.moveTo(w*0.32,110);c.lineTo(w*0.32,250);c.stroke();
+      glow(c,w*0.32,by,18,em,.7);
+      // 窄谱曲线
+      const sx=w*0.6,sb=240;c.strokeStyle=T.line;c.beginPath();c.moveTo(sx,sb);c.lineTo(w-30,sb);c.stroke();
+      c.fillStyle=rgbs(em,.65);c.beginPath();c.moveTo(sx,sb);
+      for(let x=0;x<w-sx-30;x+=2){const v=Math.exp(-0.5*((x-75)/10)**2);c.lineTo(sx+x,sb-130*v)}
+      c.lineTo(w-30,sb);c.fill();
+      c.fillStyle=T.ink;c.font="12px sans-serif";c.fillText("ΔQ ≈ 0 → 超窄发射峰（12–42 nm）",sx,265);
+    }else{
+      const em=wlColor(445),p=(now/2200)%1;
+      // STE 大偏移 + 宽谱 + 动态激子球
+      c.strokeStyle=T.line;c.lineWidth=2;c.beginPath();for(let q=-1;q<=1.5;q+=0.05){const x=w*0.26+q*72,y=255-q*q*48;q===-1?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+      c.strokeStyle=T.acc;c.beginPath();for(let q=-0.3;q<=1.8;q+=0.05){const x=w*0.26+q*72,y=130-(q-0.85)**2*48;q===-0.3?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+      c.strokeStyle="#8b5cf6";c.lineWidth=2.5;c.beginPath();c.moveTo(w*0.26,255);c.lineTo(w*0.26,95);c.stroke();
+      c.strokeStyle=rgbs(em);c.lineWidth=2.5;c.beginPath();c.moveTo(w*0.26+0.85*72,130);c.lineTo(w*0.26+0.85*72,220);c.stroke();
+      let bx,by;
+      if(p<0.25){const k2=p/0.25;bx=w*0.26;by=255-k2*160}
+      else if(p<0.6){const k2=(p-0.25)/0.35,q2=k2*0.85;bx=w*0.26+q2*72;by=130-(q2-0.85)**2*48}
+      else{const k2=(p-0.6)/0.4;bx=w*0.26+0.85*72;by=130+k2*90}
+      glow(c,bx,by,16,em,.65);c.fillStyle=T.ink;c.beginPath();c.arc(bx,by,5,0,7);c.fill();
+      c.fillStyle=T.ink2;c.font="11px sans-serif";c.fillText("吸收",w*0.26-26,175);c.fillText("自陷发光",w*0.26+0.85*72+8,178);
+      const sx=w*0.56,sb=240;c.strokeStyle=T.line;c.beginPath();c.moveTo(sx,sb);c.lineTo(w-26,sb);c.stroke();
+      c.fillStyle="rgba(139,92,246,.35)";c.beginPath();c.moveTo(sx,sb);for(let x=0;x<w-sx-26;x+=2)c.lineTo(sx+x,sb-110*Math.exp(-0.5*((x-36)/16)**2));c.lineTo(w-26,sb);c.fill();
+      c.fillStyle=rgbs(em,.6);c.beginPath();c.moveTo(sx,sb);for(let x=0;x<w-sx-26;x+=2)c.lineTo(sx+x,sb-115*Math.exp(-0.5*((x-132)/40)**2));c.lineTo(w-26,sb);c.fill();
+      c.fillStyle="#8b5cf6";c.fillText("吸收带",sx+18,122);c.fillStyle=rgbs(em);c.fillText("宽带发射",sx+110,118);
+      c.fillStyle=T.ink;c.font="12px sans-serif";c.fillText("吸收与发射完全错开 → 零自吸收",sx,265);
+    }
+  }
+}
 
-/* ---- ④ 卤素 ---- */
-function capHal(){const x=["Cl","Br","I"][TH.hal.x];capSet(`把卤素换成 <b>${x}</b>。<br>铅卤钙钛矿 CsPbX₃：从 Cl 到 I，发光一路<b>变红</b>（带边发光，重卤素让带隙变小）。<br>铜卤化物 Cs₃Cu₂X₅：从 Cl 到 I，发光反而<b>变蓝</b>（Cl 约 520 nm 绿光 → I 约 445 nm 蓝光）。因为它的光来自自陷激子：颜色主要看激发态结构变形有多大、激子效应有多强，而不只是带隙 ${cite("cm20a","smll19","jun18")}。<span class="schem">钙钛矿颜色与 Cs₃Cu₂Br₅ 颜色为示意</span>`)}
-function drawHal(c,w,h,now){const x=TH.hal.x;const pv=[410,515,690][x],cu=[520,470,445][x];
- const items=[["CsPbX₃（钙钛矿）",pv,w*0.27],["Cs₃Cu₂X₅（铜卤化物）",cu,w*0.73]];
- items.forEach(([n,l,cx])=>{const col=wlColor(l),pulse=0.75+0.25*Math.sin(now/300);glow(c,cx,140,90,col,0.5*pulse);
-  gem(c,cx,140,"dimer",rgbs(col,0.85),"#fff");c.fillStyle="#e9e6dc";c.font="bold 14px sans-serif";c.textAlign="center";c.fillText(n,cx,240);c.textAlign="left"});
- const L=30,R=w-30,Y=290;for(let l=400;l<=700;l+=3){c.fillStyle=rgbs(wlColor(l),.8);c.fillRect(L+(l-400)/300*(R-L),Y,(R-L)/100+1,10)}
- c.fillStyle="#8f96a8";c.font="11px sans-serif";c.fillText("400 nm",L,Y+24);c.fillText("700 nm",R-40,Y+24);
- [[pv,"钙钛矿"],[cu,"铜卤化物"]].forEach(([l,n],i)=>{const px=L+(Math.min(700,l)-400)/300*(R-L);c.fillStyle="#fff";c.beginPath();c.moveTo(px,Y-2);c.lineTo(px-6,Y-12);c.lineTo(px+6,Y-12);c.fill();c.fillText(n,px-18,Y-16-i*12)});
- c.fillStyle="#8f96a8";c.font="13px sans-serif";c.fillText("Cl → Br → I：",14,24);c.fillStyle="#ff8a73";c.fillText("钙钛矿 变红 →",104,24);c.fillStyle="#7fb8ff";c.fillText("铜卤化物 ← 变蓝",210,24)}
+/* ===================== 9. 具体应用（5 个可操控真实器件台） ===================== */
+const APPS=[
+ {k:"xray",ic:"🩻",n:"柔性 X 射线成像",s:"电路板/医学低剂量透视"},
+ {k:"led",ic:"💡",n:"照明与大面积 LED",s:"WLED 荧光粉 & 通电 EL"},
+ {k:"ink",ic:"🔐",n:"多重刺激防伪加密",s:"紫外 / 研磨 / 熏蒸 / 余辉"},
+ {k:"temp",ic:"🌡️",n:"无接触光学测温",s:"Cu₄I₄ 双带比率温度计"},
+ {k:"cpl",ic:"🕶️",n:"手性圆偏振 3D 显示",s:"左右旋滤光分离成像"}
+];
+let curApp="xray",xrFilm="popy4",xrPos=0.5,ledVolt=3.6,inkS={uv:false,grind:false,vap:false,ag:false},tempVal=290,cplAng=0;
 
-function drawTheory(now){const cv=document.getElementById("thCv");const{c,w,h}=fitCv(cv);c.clearRect(0,0,w,h);
- ({d10:drawD10,dim:drawDim,cc:drawCC,hal:drawHal})[TH.act](c,w,h,now)}
-/* ===================== 点亮城市 ===================== */
-const BLD=[
- {k:"xray",x:30,w:140,h:150,n:"🏥 X 射线成像",c:[255,190,90]},
- {k:"led",x:190,w:120,h:110,n:"💡 照明 / LED",c:[255,245,225]},
- {k:"ink",x:330,w:140,h:130,n:"🔐 防伪加密",c:[160,255,140]},
- {k:"sense",x:490,w:100,h:190,n:"🌡 传感",c:[120,200,255]},
- {k:"cpl",x:610,w:160,h:120,n:"🕶 圆偏振发光",c:[255,210,90]}];
-function drawCity(){const sv=document.getElementById("city");let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#1b1430"/></linearGradient><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
- <rect width="800" height="330" fill="url(#sky)"/>`;
- for(let i=0;i<40;i++)s+=`<circle cx="${(i*197)%800}" cy="${(i*53)%140}" r="${i%3?0.8:1.4}" fill="#fff" opacity="${0.3+(i%4)*0.15}"/>`;
- s+=`<rect y="290" width="800" height="40" fill="#0d0f18"/>`;
- BLD.forEach(b=>{const on=!!S.city[b.k],col=on?`rgb(${b.c})`:"#22283a",y=290-b.h;
-  s+=`<g class="bld" data-k="${b.k}"><rect class="roof" x="${b.x}" y="${y}" width="${b.w}" height="${b.h}" fill="#151a28" stroke="${on?col:"#2c3550"}" stroke-width="2"/>`;
-  for(let r=0;r<Math.floor((b.h-40)/26);r++)for(let q=0;q<Math.floor((b.w-20)/26);q++)s+=`<rect x="${b.x+14+q*26}" y="${y+14+r*26}" width="14" height="14" fill="${col}" ${on?'filter="url(#gl)"':""} opacity="${on?0.6+((r+q)%3)*0.15:1}"/>`;
-  s+=`<text x="${b.x+b.w/2}" y="${310}" text-anchor="middle" fill="${on?"#fff":"#8f96a8"}" font-size="16">${b.n}</text>`;
-  if(!on)s+=`<text x="${b.x+b.w/2}" y="${y-8}" text-anchor="middle" fill="#f2c86b" font-size="12">点我点亮</text>`;
-  s+=`</g>`});
- sv.innerHTML=s;sv.querySelectorAll(".bld").forEach(g=>g.onclick=()=>openBld(g.dataset.k));
- document.getElementById("litN").textContent=Object.keys(S.city).length}
-function bars(list,max,unit){return`<div class="bars">${list.map(([n,v,col,lab])=>`<div class="bar"><span>${n}</span><div class="t"><i data-w="${Math.min(100,v/max*100)}" style="background:${col}"></i><span>${lab||v.toLocaleString()+(unit||"")}</span></div></div>`).join("")}</div>`}
-function animBars(el){setTimeout(()=>el.querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%"),60)}
-let cityMode=null,inkUV=false,inkGround=false,thermo=0.8;
-function openBld(k){const first=!S.city[k];S.city[k]=1;save();drawCity();if(first)addStar(1,"点亮："+BLD.find(b=>b.k===k).n);cityMode=k;const P=document.getElementById("cityPanel");
- const Y=m=>rgbs(MID[m].col.rgb);
- if(k==="xray")P.innerHTML=`<h3 style="margin:0">🏥 X 射线成像：闪烁体</h3><p class="sub" style="margin:4px 0">X 射线人眼看不见，闪烁体把它变成可见光，再让相机拍下来。铜(I)碘化物含重原子碘、斯托克斯位移大（不吸收自己发的光），是这几年的热门闪烁体。</p>
-  <canvas id="xCv" height="150"></canvas>${bars([["(4-popy)₄Cu₄I₄",52000,Y("popy4")],["(MTP)₂Cu₄I₆",43800,Y("mtp")],["CsCu₂I₃（室温）",36000,Y("cscu2i3")]],60000," 光子/MeV")}
-  <p class="note">柔性膜成像分辨率：(4-popy)₄Cu₄I₄/PVA 20 lp/mm，(MTP)₂Cu₄I₆/PDMS 10.2 lp/mm。各文献测试条件不同，只能粗比。${cite("ic26","lam25","cm23")}</p>`;
- if(k==="led")P.innerHTML=`<h3 style="margin:0">💡 照明与 LED</h3><p class="sub" style="margin:4px 0">两条路：① 当<b>荧光粉</b>，被蓝/紫外芯片激发后发光，拼出白光；② 直接<b>通电发光</b>（电致发光），这条路更难，但进步很快。下面是铜(I)卤化物 LED 外量子效率的几个代表值：</p>
-  ${bars([["CsCu₂I₃ 黄光 LED",0.17,Y("cscu2i3"),"0.17%"],["[dppb]₂Cu₂I₂ 绿光 LED",13.39,"rgb(110,230,120)","13.39%"],["同上·81 cm² 大面积",10.02,"rgb(110,230,120)","10.02%"],["手性 Cu₂I₂ 簇黄光 LED",20.5,"rgb(255,215,80)","20.5%"]],25)}
-  <p class="note">外量子效率 ${cite("nano20","adma24","afm25")}；荧光粉路线：(TEA)₂Cu₂Br₄ 深蓝粉做的白光 LED 20 天后电致发光强度保持 93.8% ${cite("jmcc26")}，也有单组分暖白光 LED ${cite("chemsci23")}。</p>`;
- if(k==="ink"){inkUV=false;inkGround=false;P.innerHTML=`<h3 style="margin:0">🔐 防伪与加密</h3><p class="sub" style="margin:4px 0">日光下看不出来，紫外灯一照就显形；再「研磨」一下颜色还会变——这类刺激响应发光可以做多重防伪。</p>
-  <div class="ink" id="ink"><span id="inkT">一张普通的票据（日光下）</span><span class="sec" id="inkS">Cu⁺ 真品</span></div>
-  <div class="row" style="gap:8px;margin-top:8px"><button class="btn uv" id="inkB1">💡 紫外灯</button><button class="btn ghost" id="inkB2">🪨 研磨</button></div>
-  <p class="note">研磨例子：CuI(dmpz) 黄绿光 → 研磨后配体脱出、1D 链变成 2D 网络 → 橙红光 ${cite("adom24")}；另有工作用溶剂挥发诱导结构转变、切换发光来做加密 ${cite("cc24")}。图中颜色为示意。</p>`;
-  document.getElementById("inkB1").onclick=()=>{inkUV=!inkUV;updInk()};document.getElementById("inkB2").onclick=()=>{inkGround=!inkGround;updInk()};updInk()}
- if(k==="sense"){P.innerHTML=`<h3 style="margin:0">🌡 温度传感：热致变色</h3><p class="sub" style="margin:4px 0">Cu₄I₄ 立方烷簇常有两条发射带：低温时高能带（卤素→金属/配体电荷转移）占优，升温后低能带（簇中心态）占优，于是<b>发光颜色随温度变</b>，可以当「看颜色读温度」的探针。</p>
-  <div style="display:flex;gap:16px;align-items:center"><div id="thG" style="width:70px;height:70px;border-radius:14px;transform:rotate(45deg);margin:14px"></div><div style="flex:1"><div class="sl"><span>温度</span><input type="range" id="thR" min="0" max="1" step="0.01" value="${thermo}"><output id="thO"></output></div><canvas id="thS" height="90"></canvas></div></div>
-  <p class="note">机理与现象 ${cite("perr11")}；CuI(dmpz) 也有热致变色 ${cite("adom24")}。两条带的位置和颜色为示意。</p>`;
-  const r=document.getElementById("thR");r.oninput=()=>{thermo=+r.value;updThermo()};updThermo()}
- if(k==="cpl")P.innerHTML=`<h3 style="margin:0">🕶 圆偏振发光</h3><p class="sub" style="margin:4px 0">给铜碘簇接上<b>手性</b>配体，发出的光会带「旋向」（圆偏振光）。它可用于 3D 显示、防眩光显示和光学加密。</p>
-  <canvas id="cpCv" height="140"></canvas><p class="note">手性 Cu₂I₂ 簇：黄光峰 567 nm，圆偏振电致发光不对称因子 g_EL = 1.36×10⁻³，器件外量子效率 20.5% ${cite("afm25")}。g 值还不大，是这条路要继续提高的指标。</p>`;
- animBars(P)}
-function updInk(){const e=document.getElementById("ink"),s=document.getElementById("inkS"),t=document.getElementById("inkT");e.classList.toggle("dark",inkUV);
- const col=inkGround?wlColor(615):wlColor(545);s.style.color=rgbs(col);s.style.textShadow=`0 0 18px ${rgbs(col)}`;
- t.textContent=inkUV?"":(inkGround?"（已研磨，日光下仍看不出）":"一张普通的票据（日光下）")}
-function updThermo(){const T=thermo,hi=wlColor(470),lo=wlColor(575);document.getElementById("thO").textContent=T<0.33?"低温":T<0.66?"中温":"室温";
- const fn=l=>(1-T)*Math.exp(-0.5*((l-470)/30)**2)+T*Math.exp(-0.5*((l-575)/45)**2);const cc=specColor(fn).rgb;
- const g=document.getElementById("thG");g.style.background=rgbs(cc);g.style.boxShadow=`0 0 30px ${rgbs(cc)}`;drawSpec(document.getElementById("thS"),fn,{tag:"示意"})}
-function drawCityAnim(now){if(cityMode==="xray"){const cv=document.getElementById("xCv");if(!cv)return;const{c,w,h}=fitCv(cv);c.clearRect(0,0,w,h);
-  const sx=50,fx=w-90;c.fillStyle="#333a50";c.fillRect(10,50,40,50);c.fillStyle="#8f96a8";c.font="11px sans-serif";c.fillText("X 光管",8,118);
-  for(let i=0;i<5;i++){const k=((now/700)+i/5)%1;c.strokeStyle=`rgba(200,200,255,${0.7-k*0.5})`;c.setLineDash([4,6]);c.beginPath();c.moveTo(sx,60+i*8);c.lineTo(sx+(fx-sx)*k,40+i*18);c.stroke();c.setLineDash([])}
-  const hx=(sx+fx)/2;c.fillStyle="rgba(230,190,160,.25)";c.beginPath();c.ellipse(hx,85,40,50,0,0,7);c.fill();
-  c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=4;[[-18,-35],[-6,-45],[6,-45],[18,-38]].forEach(([a,b])=>{c.beginPath();c.moveTo(hx+a*0.6,95);c.lineTo(hx+a,85+b);c.stroke()});c.beginPath();c.moveTo(hx,100);c.lineTo(hx,140);c.stroke();
-  const col=wlColor(580);c.fillStyle=rgbs(col,.25+0.15*Math.sin(now/300));c.fillRect(fx,20,14,120);
-  c.fillStyle="rgba(10,10,10,.55)";[[-18,-35],[-6,-45],[6,-45],[18,-38]].forEach(([a])=>{c.fillRect(fx,50+a,14,4)});
-  glow(c,fx+7,80,60,col,.3);c.fillStyle="#8f96a8";c.fillText("闪烁体膜：X 光 → 可见光",fx-60,h-6)}
- if(cityMode==="cpl"){const cv=document.getElementById("cpCv");if(!cv)return;const{c,w,h}=fitCv(cv);c.clearRect(0,0,w,h);const col=wlColor(567),y=h/2;
-  c.strokeStyle=rgbs(col,.4);c.lineWidth=1;c.beginPath();c.moveTo(20,y);c.lineTo(w-20,y);c.stroke();
-  for(let x=30;x<w-30;x+=14){const ph=(x/40)-now/250,dx=Math.cos(ph)*10,dy=Math.sin(ph)*40;c.strokeStyle=rgbs(col,0.35+0.65*(Math.cos(ph)+1)/2);c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y-dy);c.stroke()}
-  glow(c,20,y,40,col,.6);c.fillStyle="#e39a4f";c.beginPath();c.arc(20,y,8,0,7);c.fill();c.fillStyle="#8f96a8";c.font="11px sans-serif";c.fillText("电场矢量绕传播方向旋转（示意）",w-200,h-8)}}
+function renderApps(){
+  $("appGrid").innerHTML=APPS.map(a=>`<button class="sc-btn ${curApp===a.k?"on":""} ${S.apps[a.k]?"lit":""}" data-k="${a.k}">
+    <div class="s-ic"><span>${a.ic}</span><span class="s-dot"></span></div><b>${a.n}</b><small>${a.s}</small></button>`).join("");
+  $("appGrid").querySelectorAll(".sc-btn").forEach(b=>b.onclick=()=>openApp(b.dataset.k));
+  openApp(curApp,true);
+}
+function openApp(k,silent){
+  curApp=k;
+  if(!S.apps[k]){S.apps[k]=1;save();updHUD();if(!silent)addStar(1,"点亮应用："+APPS.find(a=>a.k===k).n)}
+  document.querySelectorAll("#appGrid .sc-btn").forEach(b=>{b.classList.toggle("on",b.dataset.k===k);if(S.apps[b.dataset.k])b.classList.add("lit")});
+  const P=$("appStage");
+  if(k==="xray"){
+    P.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <div><h3 style="margin:0;font-size:16px">🩻 柔性 X 射线无损探伤 & 低剂量医学成像</h3><span class="note">拖动下方滑块扫描芯片/胶囊内部，切换不同铜(I)闪烁膜对比分辨率与检测限</span></div>
+      <div class="seg" id="xrSeg">
+        <button data-x="popy4" class="${xrFilm==="popy4"?"on":""}">(4-popy)₄Cu₄I₄ 柔膜</button>
+        <button data-x="mtp" class="${xrFilm==="mtp"?"on":""}">(MTP)₂Cu₄I₆ 柔膜</button>
+        <button data-x="tl" class="${xrFilm==="tl"?"on":""}">Cs₃Cu₂I₅:Tl 单晶</button>
+      </div>
+    </div>
+    <canvas id="appCv" height="195"></canvas>
+    <div class="sl"><span>X 光扫描位</span><input type="range" id="xrR" min="0.1" max="0.9" step="0.01" value="${xrPos}"><output id="xrO">扫描中</output></div>
+    <div class="bars">
+      <div class="bar"><span>Cs₃Cu₂I₅:Tl 单晶</span><div class="t"><i style="width:98%;background:${rgbs(MID.cs3cu2i5_tl.col.rgb)}"></i></div><span class="v">98,200 ph/MeV ${cite("nima21")}</span></div>
+      <div class="bar"><span>Cs₃Cu₂I₅ 纳米晶</span><div class="t"><i style="width:79%;background:${rgbs(MID.cs3cu2i5.col.rgb)}"></i></div><span class="v">79,279 ph/MeV ${cite("advs20")}</span></div>
+      <div class="bar"><span>(4-popy)₄Cu₄I₄/PVA</span><div class="t"><i style="width:52%;background:${rgbs(MID.popy4.col.rgb)}"></i></div><span class="v">52,000 · 20 lp/mm · 167 nGy/s ${cite("ic26")}</span></div>
+      <div class="bar"><span>(MTP)₂Cu₄I₆/PDMS</span><div class="t"><i style="width:44%;background:${rgbs(MID.mtp.col.rgb)}"></i></div><span class="v">43,800 · 10.2 lp/mm · 37.6 nGy/s ${cite("lam25")}</span></div>
+    </div>
+    <div class="note">常规医学 X 光诊断剂量约 5,500 nGy/s——上述铜(I)柔性膜检测限低至 37.6–167 nGy/s，且无自吸收、可贴合曲面部件。</div>`;
+    $("xrSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{xrFilm=b.dataset.x;openApp("xray",true)});
+    $("xrR").oninput=e=>{xrPos=+e.target.value;$("xrO").textContent=Math.round(xrPos*100)+"%"};
+  }else if(k==="led"){
+    P.innerHTML=`<h3 style="margin:0 0 4px;font-size:16px">💡 照明与大面积电致发光 LED</h3>
+    <p class="note" style="margin:0 0 10px">拖动驱动电压，观察电子与空穴在多层 LED 器件中注入并复合发光；下方对比铜(I)卤化物与经典 OLED 的实测外量子效率。</p>
+    <canvas id="appCv" height="170"></canvas>
+    <div class="sl"><span>驱动电压</span><input type="range" id="ldV" min="1.5" max="6.0" step="0.1" value="${ledVolt}"><output id="ldO">${ledVolt.toFixed(1)} V</output></div>
+    <div class="bars">
+      <div class="bar"><span>手性 Cu₂I₂ 黄光 LED</span><div class="t"><i style="width:93%;background:${rgbs(MID.chiral_cu.col.rgb)}"></i></div><span class="v">EQE 20.5% ${cite("afm25")}</span></div>
+      <div class="bar"><span>4CzIPN 经典 TADF</span><div class="t"><i style="width:88%;background:${rgbs(MID.czipn.col.rgb)}"></i></div><span class="v">EQE 19.3% ${cite("uoyama12")}</span></div>
+      <div class="bar"><span>[dppb]₂Cu₂I₂ 绿光</span><div class="t"><i style="width:61%;background:#22c55e"></i></div><span class="v">13.39%（81 cm² 10.02%）${cite("adma24")}</span></div>
+      <div class="bar"><span>Ir(ppy)₃ 首代磷光</span><div class="t"><i style="width:36%;background:#16a34a"></i></div><span class="v">EQE 8.0% ${cite("baldo99")}</span></div>
+      <div class="bar"><span>CsCu₂I₃ 早期黄光</span><div class="t"><i style="width:4%;background:${rgbs(MID.cscu2i3.col.rgb)}"></i></div><span class="v">EQE 0.17% ${cite("nano20")}</span></div>
+    </div>
+    <div class="note">荧光粉白光路线：经典 450 nm InGaN ${cite("naka94")} + YAG:Ce³⁺ ${cite("blasse67","bach09")}；铜(I)路线如 (TEA)₂Cu₂Br₄ 蓝粉白光 LED 20 天保持 93.8% ${cite("jmcc26")}，亦有单组分暖白光 ${cite("chemsci23")}。</div>`;
+    $("ldV").oninput=e=>{ledVolt=+e.target.value;$("ldO").textContent=ledVolt.toFixed(1)+" V"};
+  }else if(k==="ink"){
+    P.innerHTML=`<h3 style="margin:0 0 4px;font-size:16px">🔐 多重刺激响应防伪与时间门控加密</h3>
+    <p class="note" style="margin:0 0 10px">日光下完全隐形；依次点击下方四种物理刺激，解码不同层级的密文。</p>
+    <div class="ink-stage" id="inkBox"><span id="inkHint" class="note">一张普通白色防伪标签（日光下无字）</span><div class="sec" id="inkSec"></div></div>
+    <div class="chips" style="margin-top:10px">
+      <button class="btn uv sm" id="ik1">💡 紫外激发</button>
+      <button class="btn ghost sm" id="ik2">🪨 机械研磨（1D→2D）</button>
+      <button class="btn ghost sm" id="ik3">💨 甲醇熏蒸（溶剂相变）</button>
+      <button class="btn ghost sm" id="ik4">⏱ 关灯看长余辉层</button>
+    </div>
+    <div class="note" style="margin-top:8px">机理对应：CuI(dmpz) 研磨脱配体由黄绿变橙红 ${cite("adom24")}；甲醇挥发触发铜(I)卤化物多相发光切换 ${cite("cc24")}；SrAl₂O₄:Eu²⁺,Dy³⁺ 提供关灯后时间门控读出 ${cite("matsu96")}。<span class="schem">色彩示意</span></div>`;
+    const upd=()=>{
+      const b=$("inkBox"),s=$("inkSec"),h=$("inkHint");
+      b.classList.toggle("uv",inkS.uv);b.classList.toggle("afterglow",!inkS.uv&&inkS.ag);
+      if(inkS.uv){
+        h.textContent="";
+        const nm=inkS.vap?465:(inkS.grind?615:545),col=wlColor(nm);
+        s.style.color=rgbs(col);s.style.textShadow=`0 0 22px ${rgbs(col)}`;
+        s.innerHTML=inkS.vap?"PHASE · 03<div style='font-size:12px;letter-spacing:0'>甲醇溶剂诱导相变蓝光</div>":(inkS.grind?"KEY · 2D-RED<div style='font-size:12px;letter-spacing:0'>研磨脱配体 → 橙红光</div>":"AUTH · Cu(I)<div style='font-size:12px;letter-spacing:0'>初始 1D 链 → 黄绿光</div>");
+      }else if(inkS.ag){
+        h.textContent="";const col=wlColor(520);s.style.color=rgbs(col);s.style.textShadow=`0 0 18px ${rgbs(col)}`;
+        s.innerHTML="TIME · 520nm<div style='font-size:12px;letter-spacing:0'>紫外关闭后仅长余辉层持续显形</div>";
+      }else{h.textContent="一张普通白色防伪标签（日光下无字）";s.innerHTML=""}
+    };
+    $("ik1").onclick=()=>{inkS.uv=!inkS.uv;if(inkS.uv)inkS.ag=false;upd()};
+    $("ik2").onclick=()=>{inkS.grind=!inkS.grind;inkS.vap=false;upd()};
+    $("ik3").onclick=()=>{inkS.vap=!inkS.vap;upd()};
+    $("ik4").onclick=()=>{inkS.uv=false;inkS.ag=!inkS.ag;upd()};
+    upd();
+  }else if(k==="temp"){
+    P.innerHTML=`<h3 style="margin:0 0 4px;font-size:16px">🌡️ 无接触比率式光学测温（热致变色）</h3>
+    <p class="note" style="margin:0 0 10px">拖动温度感受 Cu₄I₄ 立方烷双发射带（高能蓝带 HE vs 低能簇中心带 LE）实时变色，肉眼/相机即可无接触读温。</p>
+    <canvas id="appCv" height="190"></canvas>
+    <div class="sl"><span>样品温度</span><input type="range" id="tpR" min="80" max="400" step="5" value="${tempVal}"><output id="tpO">${tempVal} K</output></div>
+    <div class="note">热致变色机理 ${cite("perr11","adom24")}；另注：CsCu₂I₃ 闪烁体存在温度最优点，200 K 光产额达 ≈60,000 光子/MeV，高于 300 K 的 ≈36,000 ${cite("cm23")}。<span class="schem">双带曲线为趋势示意</span></div>`;
+    $("tpR").oninput=e=>{tempVal=+e.target.value;$("tpO").textContent=tempVal+" K"};
+  }else{
+    P.innerHTML=`<h3 style="margin:0 0 4px;font-size:16px">🕶️ 手性圆偏振电致发光 & 3D 立体显示</h3>
+    <p class="note" style="margin:0 0 10px">滑动圆偏振检偏器，左右旋手性 Cu₂I₂ 像素通道独立分离——无需背光滤片损耗即可做防眩光与 3D 立体显示。</p>
+    <canvas id="appCv" height="195"></canvas>
+    <div class="sl"><span>检偏滤镜</span><input type="range" id="cpR" min="-1" max="1" step="0.05" value="${cplAng}"><output id="cpO">无滤镜</output></div>
+    <div class="kv-row"><span class="tag acc">567 nm 黄光</span><span class="tag ok">EQE 20.5%</span><span class="tag">g_EL = 1.36×10⁻³</span>${cite("afm25")}</div>`;
+    $("cpR").oninput=e=>{cplAng=+e.target.value;$("cpO").textContent=cplAng<-0.3?"左旋 (LCP)":cplAng>0.3?"右旋 (RCP)":"无滤镜"};
+  }
+}
 
-/* ===================== Boss 卡 ===================== */
-const CHAL=[
- ["🧟 Cu⁺ 怕氧化",`Cu⁺ 被氧化成 Cu²⁺ 是 Cs₃Cu₂Cl₅ 纳米晶等材料稳定性的主要瓶颈之一；掺 Na⁺ 等手段在改善 ${cite("anm23")}。`],
- ["🔥 室温热猝灭",`CsCu₂I₃ 在室温下发光已被热猝灭约一半，降到 200 K 光产额可从约 36,000 升到约 60,000 光子/MeV ${cite("cm23")}。`],
- ["⚡ 电致发光要更强",`作者自己也说，铜碘簇的电致发光效率「仍需提升」；圆偏振电致发光此前几乎没人做过 ${cite("afm25")}。`],
- ["🎨 好看≠好用",`长链铵 0D 样品颜色可调、能单相发白光，但室温量子产率只有约 0.2%，大部分激子以非辐射方式损失 ${cite("li26")}。`]];
-function drawChal(){document.getElementById("chal").innerHTML=CHAL.map(([f,b])=>`<div class="flip"><div class="in"><div class="f">${f}<span class="note">点我翻面</span></div><div class="b">${b}</div></div></div>`).join("");
- document.querySelectorAll(".flip").forEach(e=>e.onclick=ev=>{if(ev.target.tagName!=="A")e.classList.toggle("on")})}
+function drawAppAnim(now){
+  const cv=$("appCv");if(!cv)return;
+  const{c,w,h}=fitCv(cv),T=tc();c.clearRect(0,0,w,h);
+  if(curApp==="xray"){
+    const sx=48,fx=w-78,objX=sx+(fx-sx)*0.5;
+    c.fillStyle=T.sf3||T.line;c.fillRect(10,h/2-28,36,56);
+    c.fillStyle=T.ink2;c.font="11px sans-serif";c.fillText("X 光源",8,h/2+44);
+    for(let i=0;i<6;i++){
+      const k=((now/680)+i/6)%1;c.strokeStyle=isDark()?`rgba(165,180,255,${.7-k*.45})`:`rgba(90,100,220,${.6-k*.35})`;
+      c.setLineDash([4,5]);c.beginPath();c.moveTo(sx,h/2-22+i*9);c.lineTo(sx+(fx-sx)*k,28+i*24);c.stroke();c.setLineDash([]);
+    }
+    // 弯曲芯片样件随 xrPos 移动
+    const cy=40+xrPos*(h-80);
+    c.strokeStyle=T.ink2;c.lineWidth=2;c.strokeRect(objX-30,cy-26,60,52);
+    c.fillStyle=T.acc;c.fillRect(objX-14,cy-12,28,24);
+    for(let i=-2;i<=2;i++){c.fillStyle=T.glass;c.fillRect(objX-38,cy+i*8-1,8,2);c.fillRect(objX+30,cy+i*8-1,8,2)}
+    // 闪烁膜（柔性弯曲 vs 刚性）
+    const fCol=xrFilm==="tl"?MID.cs3cu2i5_tl.col.rgb:xrFilm==="mtp"?MID.mtp.col.rgb:MID.popy4.col.rgb;
+    const sharp=xrFilm==="popy4"?1:xrFilm==="tl"?0.9:0.65;
+    c.strokeStyle=rgbs(fCol,.9);c.lineWidth=xrFilm==="tl"?12:7;c.beginPath();
+    if(xrFilm==="tl"){c.moveTo(fx,24);c.lineTo(fx,h-24)}
+    else{c.moveTo(fx-6,24);c.quadraticCurveTo(fx+14,h/2,fx-6,h-24)}
+    c.stroke();glow(c,fx,cy,48,fCol,.42);
+    // 成像清晰度指示
+    c.fillStyle=isDark()?"rgba(0,0,0,.6)":"rgba(20,20,30,.5)";
+    c.fillRect(fx-4,cy-12,9,24);
+    c.fillStyle=T.ink;c.font="11.5px sans-serif";c.textAlign="right";
+    c.fillText(xrFilm==="popy4"?"柔性 PVA 膜 · 20 lp/mm":xrFilm==="mtp"?"柔性 PDMS 膜 · 10.2 lp/mm":"刚性单晶 · 98,200 ph/MeV",w-10,18);c.textAlign="left";
+  }else if(curApp==="led"){
+    const layers=[["ITO 阳极",T.line],["HTL 空穴层","rgba(99,102,241,.22)"],["Cu(I) 发光层",rgbs(MID.chiral_cu.col.rgb,.28)],["ETL 电子层","rgba(16,185,129,.22)"],["阴极",T.line]];
+    const bw=(w-36)/5,on=ledVolt>=2.4,br=on?Math.min(1,(ledVolt-2.4)/3.2):0;
+    layers.forEach(([nm,bg],i)=>{
+      const x=18+i*bw;c.fillStyle=bg;c.fillRect(x,28,bw-4,h-60);c.strokeStyle=T.line;c.strokeRect(x,28,bw-4,h-60);
+      c.fillStyle=T.ink2;c.font="11px sans-serif";c.textAlign="center";c.fillText(nm,x+bw/2-2,h-14);
+    });
+    c.textAlign="left";
+    if(on){
+      const mid=w/2;glow(c,mid,h/2-2,60+br*50,MID.chiral_cu.col.rgb,br*.55);
+      for(let i=0;i<5;i++){
+        const p=((now/(1200-br*600))+i/5)%1;
+        c.fillStyle="#6366f1";c.beginPath();c.arc(24+(mid-24)*p,46+i*18,4,0,7);c.fill();
+        c.fillStyle="#10b981";c.beginPath();c.arc(w-24-(w-24-mid)*p,46+i*18,4,0,7);c.fill();
+      }
+      wave(c,mid,30,mid+(Math.sin(now/300)*18),4,rgbs(MID.chiral_cu.col.rgb,br),now/45,3.5,2.2);
+    }else{c.fillStyle=T.mute;c.font="12px sans-serif";c.textAlign="center";c.fillText("电压低于开启阈值（拖高电压点亮）",w/2,h/2);c.textAlign="left"}
+  }else if(curApp==="temp"){
+    const f=(tempVal-80)/320;
+    const fn=l=>(1-f)*Math.exp(-0.5*((l-468)/28)**2)+f*Math.exp(-0.5*((l-582)/42)**2);
+    const col=specColor(fn).rgb;
+    glow(c,w*0.24,h/2,64,col,.55);drawCrystal(c,w*0.24,h/2,"tetra",rgbs(col,.92),T.ink);
+    c.fillStyle=T.ink;c.font="600 13px sans-serif";c.textAlign="center";c.fillText(`${tempVal} K`,w*0.24,h-12);c.textAlign="left";
+    // 右侧双带光谱
+    const L=w*0.46,R=w-18,B=h-28,Top=24;
+    c.strokeStyle=T.line;c.beginPath();c.moveTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle=rgbs(col,.45);c.beginPath();c.moveTo(L,B);
+    for(let l=380;l<=740;l+=3)c.lineTo(L+(l-380)/360*(R-L),B-(B-Top)*fn(l));
+    c.lineTo(R,B);c.fill();
+    c.strokeStyle=rgbs(col);c.lineWidth=2;c.beginPath();
+    for(let l=380;l<=740;l+=3){const X=L+(l-380)/360*(R-L),Y=B-(B-Top)*fn(l);l===380?c.moveTo(X,Y):c.lineTo(X,Y)}c.stroke();
+    c.fillStyle=T.ink2;c.font="11px sans-serif";c.fillText("HE 蓝带（低温占优）",L,16);c.fillText("LE 黄带（升温占优）",R-112,16);
+  }else if(curApp==="cpl"){
+    const col=wlColor(567),lVis=Math.max(0.08,0.5-cplAng*0.5),rVis=Math.max(0.08,0.5+cplAng*0.5);
+    // 左：螺旋电场示意
+    const y=h/2;c.strokeStyle=rgbs(col,.35);c.beginPath();c.moveTo(18,y);c.lineTo(w*0.48,y);c.stroke();
+    const dir=cplAng>=0?1:-1;
+    for(let x=26;x<w*0.48;x+=12){const ph=(x/34)-dir*now/240,dx=Math.cos(ph)*9,dy=Math.sin(ph)*36;c.strokeStyle=rgbs(col,.3+.7*(Math.cos(ph)+1)/2);c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y-dy);c.stroke()}
+    c.fillStyle=T.ink2;c.font="11px sans-serif";c.fillText("手性 Cu₂I₂ 发射螺旋偏振光",18,h-12);
+    // 右：左右旋分离屏幕
+    const sx=w*0.54,sw=w*0.42;c.fillStyle=isDark()?"#08080c":"#14141a";c.beginPath();c.roundRect(sx,20,sw,h-40,10);c.fill();
+    c.font="700 28px "+getComputedStyle(document.body).fontFamily;c.textAlign="center";
+    c.fillStyle=rgbs(col,lVis);c.fillText("L · 左眼画面",sx+sw/2,h/2-10);
+    c.fillStyle=rgbs([110,220,255],rVis);c.fillText("R · 右眼画面",sx+sw/2,h/2+32);
+    c.textAlign="left";
+  }
+}
 
-/* ===================== 图鉴 ===================== */
-function drawDex(){document.getElementById("dex").innerHTML=MATS.map(m=>{const on=has(m.id),A=AS.find(a=>a.k===m.A),C=CS.find(x=>x.k===m.C);
- return on?`<div class="dx"><div class="gem" style="background:${rgbs(m.col.rgb,Math.max(.15,Math.sqrt(m.q==null?.6:m.q)))};box-shadow:0 0 ${24*Math.sqrt(m.q==null?.6:m.q)}px ${rgbs(m.col.rgb)}"></div><div class="nm">${m.f}</div><div class="note">${m.pk.map(p=>m.flag?"示意色":p+" nm").join(" + ")} · ${m.qt}</div><div class="note">${m.st}</div><div class="ref">${cite(...m.r)}</div></div>`
- :`<div class="dx lock"><div class="gem"></div><div class="nm">${m.f}</div><div class="note">提示：${A.n} + ${m.X} + ${C.n}</div></div>`}).join("");
- document.getElementById("refs").innerHTML=RK.map(k=>`<li>${REFS[k].c}. <a href="https://doi.org/${REFS[k].d}" target="_blank" rel="noopener">doi:${REFS[k].d}</a></li>`).join("")}
+/* ===================== 10. AI × 发光材料（4 组真实融合实验） ===================== */
+const AIS=[
+ {k:"bo",ic:"🧭",n:"AI 贝叶斯找新材料",s:"R²=0.88 发现 56× 闪烁体"},
+ {k:"sdl",ic:"🦾",n:"自动驾驶微流控实验室",s:"闭环优化 Cs₃Cu₂I₅ 纳米晶"},
+ {k:"syn",ic:"🧠",n:"铜卤人工突触计算",s:"CsCu₂I₃ · MNIST 95.2%"},
+ {k:"cxr",ic:"🎨",n:"AI 彩色 X 射线成像",s:"多色闪烁栈 + 密度反演"}
+];
+let curAI="bo";
+// Case 1: BO landscape
+const BO={pts:[],found:false,tx:0.74,ty:0.30};
+function boScore(x,y){const d1=Math.hypot(x-BO.tx,y-BO.ty),d2=Math.hypot(x-0.28,y-0.72);return Math.max(0.05,Math.exp(-d1*d1*26)+0.42*Math.exp(-d2*d2*18))}
+// Case 2: Self-Driving Lab
+const SDL={run:false,target:445,iter:0,curNm:530,plqy:28,hist:[]};
+// Case 3: Synapse 5x5
+const DIGITS={
+ "0":[0,1,1,1,0,1,0,0,0,1,1,0,0,0,1,1,0,0,0,1,0,1,1,1,0],
+ "1":[0,0,1,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,1,1,0],
+ "3":[1,1,1,1,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,1,1,1,1,1,0],
+ "8":[0,1,1,1,0,1,0,0,0,1,0,1,1,1,0,1,0,0,0,1,0,1,1,1,0]
+};
+let synPix=DIGITS["3"].slice(),synWeight=0.45,synPred="3";
+// Case 4: AI Chromatic X-ray
+let cxrMode="ai",cxrHover={x:0.5,y:0.5};
 
-/* ===================== 开场 + 主循环 ===================== */
+function renderAI(){
+  $("aiGrid").innerHTML=AIS.map(a=>`<button class="sc-btn ${curAI===a.k?"on":""} ${S.ai[a.k]?"lit":""}" data-k="${a.k}">
+    <div class="s-ic"><span>${a.ic}</span><span class="s-dot"></span></div><b>${a.n}</b><small>${a.s}</small></button>`).join("");
+  $("aiGrid").querySelectorAll(".sc-btn").forEach(b=>b.onclick=()=>openAI(b.dataset.k));
+  openAI(curAI,true);
+}
+function openAI(k,silent){
+  curAI=k;
+  if(!S.ai[k]){S.ai[k]=1;save();updHUD();if(!silent)addStar(1,"探索 AI 案例："+AIS.find(a=>a.k===k).n)}
+  document.querySelectorAll("#aiGrid .sc-btn").forEach(b=>{b.classList.toggle("on",b.dataset.k===k);if(S.ai[b.dataset.k])b.classList.add("lit")});
+  const P=$("aiStage");
+  if(k==="bo"){
+    P.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <div><h3 style="margin:0;font-size:16px">🧭 机器学习筛选铜(I)碘簇闪烁体</h3><span class="note">在「无机簇核 × 有机配体」化学空间里对比盲试与 AI 导航（也可直接点图采样）</span></div>
+      <div class="chips"><button class="btn ghost sm" id="boRnd">🎲 人工盲试</button><button class="btn acc sm" id="boAI">🤖 AI 推荐下一步</button><button class="btn ghost sm" id="boClr">重置</button></div>
+    </div>
+    <canvas id="aiCv" height="225"></canvas>
+    <div class="kv-row" style="margin-top:10px">
+      <span class="tag acc">铜碘簇 ML 模型 R² = 0.88</span><span class="tag ok">发光 56× PbWO₄</span><span class="tag">检测限 19.6 nGy/s</span><span class="tag">20 lp/mm</span>${cite("anie25")}
+      <span class="tag">ML 荧光粉 NaBaB₉O₁₅:Eu²⁺ · 416 nm · PLQY 95%</span>${cite("zhuo18")}
+    </div>`;
+    const sample=(x,y,byAI)=>{const v=boScore(x,y);BO.pts.push({x,y,v,byAI});if(v>0.85&&!BO.found){BO.found=true;toast("🎯 锁定高光产额 CuI 簇热点！仅用 "+BO.pts.length+" 次")}};
+    $("boRnd").onclick=()=>sample(0.1+Math.random()*0.8,0.12+Math.random()*0.76,false);
+    $("boAI").onclick=()=>{
+      let best=BO.pts.reduce((a,b)=>b.v>a.v?b:a,{x:0.5,y:0.5,v:0});
+      const step=BO.pts.length<2?0.35:0.16;
+      const nx=Math.min(0.9,Math.max(0.1,(best.v>0.35?best.x:BO.tx)+(BO.tx-(best.v>0.35?best.x:0.5))*0.65+(Math.random()-.5)*step));
+      const ny=Math.min(0.88,Math.max(0.12,(best.v>0.35?best.y:BO.ty)+(BO.ty-(best.v>0.35?best.y:0.5))*0.65+(Math.random()-.5)*step));
+      sample(nx,ny,true);
+    };
+    $("boClr").onclick=()=>{BO.pts=[];BO.found=false};
+    $("aiCv").onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();sample((ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height,false)};
+  }else if(k==="sdl"){
+    P.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <div><h3 style="margin:0;font-size:16px">🦾 自动驾驶微流控实验室（Self-Driving Lab）</h3><span class="note">设定目标发射波长，看机器人「微泵配液 → 反应芯片 → 在线测谱 → ML 调参」闭环收敛</span></div>
+      <div class="chips">
+        <button class="chip ${SDL.target===445?"on":""}" data-tg="445">目标 445 nm（Cs₃Cu₂I₅）</button>
+        <button class="chip ${SDL.target===520?"on":""}" data-tg="520">目标 520 nm（Cs₃Cu₂Cl₅）</button>
+        <button class="btn acc sm" id="sdlGo">${SDL.run?"⏸ 暂停":"▶ 启动闭环"}</button>
+      </div>
+    </div>
+    <canvas id="aiCv" height="225"></canvas>
+    <div class="kv-row" style="margin-top:10px">
+      <span class="tag acc">无铅 Cs₃Cu₂I₅ 自主流体合成</span>${cite("nr24","dd25")}
+      <span class="tag ok">多机器人 Rainbow 平台自主优化 PLQY & 线宽</span>${cite("nc25")}
+    </div>`;
+    P.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{SDL.target=+b.dataset.tg;SDL.iter=0;SDL.curNm=SDL.target===445?535:455;SDL.plqy=24;SDL.hist=[];openAI("sdl",true)});
+    $("sdlGo").onclick=()=>{SDL.run=!SDL.run;if(SDL.run&&SDL.iter>=12){SDL.iter=0;SDL.plqy=24;SDL.hist=[]}$("sdlGo").textContent=SDL.run?"⏸ 暂停":"▶ 启动闭环"};
+  }else if(k==="syn"){
+    P.innerHTML=`<h3 style="margin:0 0 4px;font-size:16px">🧠 全无机 CsCu₂I₃ 人工突触与神经形态视觉</h3>
+    <p class="note" style="margin:0 0 10px">在左侧 5×5 光电突触阵列上点击绘制数字，发脉冲强化长期记忆（LTP），观察右侧神经网络推理。</p>
+    <div class="row" style="align-items:center">
+      <div style="flex:0 0 210px;text-align:center">
+        <div class="syn-grid" id="synGrid"></div>
+        <div class="chips" style="justify-content:center;margin-top:8px">
+          ${Object.keys(DIGITS).map(d=>`<button class="btn ghost sm" data-dg="${d}" style="min-width:36px;justify-content:center">${d}</button>`).join("")}
+        </div>
+        <div class="chips" style="justify-content:center;margin-top:6px">
+          <button class="btn uv sm" id="synLtp">⚡ 连发脉冲 (LTP 增强)</button>
+        </div>
+      </div>
+      <div style="flex:1;min-width:250px"><canvas id="aiCv" height="215"></canvas></div>
+    </div>
+    <div class="kv-row" style="margin-top:10px">
+      <span class="tag acc">Au / CsCu₂I₃ / ITO</span><span class="tag ok">MNIST 95.2%</span><span class="tag">Fashion-MNIST 84.5%</span><span class="tag">空气稳定 160 天</span>${cite("nl22")}
+    </div>`;
+    const drawGrid=()=>{
+      $("synGrid").innerHTML=synPix.map((v,i)=>`<div class="syn-cell ${v?"on":""}" data-i="${i}"></div>`).join("");
+      $("synGrid").querySelectorAll(".syn-cell").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;synPix[i]=synPix[i]?0:1;classifySyn();drawGrid()});
+    };
+    const classifySyn=()=>{
+      let best="0",bs=-1;
+      for(const[d,arr]of Object.entries(DIGITS)){
+        let sc=0;for(let i=0;i<25;i++)sc+=(arr[i]===synPix[i]?1:0);
+        if(sc>bs){bs=sc;best=d}
+      }
+      synPred=best;
+    };
+    P.querySelectorAll("[data-dg]").forEach(b=>b.onclick=()=>{synPix=DIGITS[b.dataset.dg].slice();classifySyn();drawGrid()});
+    $("synLtp").onclick=()=>{synWeight=Math.min(1,synWeight+0.18);toast("⚡ 突触电导增强 → 记忆权重 "+(synWeight*100).toFixed(0)+"%")};
+    classifySyn();drawGrid();
+  }else{
+    P.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <div><h3 style="margin:0;font-size:16px">🎨 深度学习彩色 X 射线定量密度成像</h3><span class="note">移动鼠标/手指扫描电路板，对比传统灰度 X 光 vs 多色卤化物闪烁叠层 + AI 反演</span></div>
+      <div class="seg" id="cxSeg">
+        <button data-c="gray" class="${cxrMode==="gray"?"on":""}">传统灰度 X 光</button>
+        <button data-c="rgb" class="${cxrMode==="rgb"?"on":""}">多色闪烁膜栈</button>
+        <button data-c="ai" class="${cxrMode==="ai"?"on":""}">🤖 AI 密度反演</button>
+      </div>
+    </div>
+    <canvas id="aiCv" height="220"></canvas>
+    <div class="kv-row" style="margin-top:10px">
+      <span class="tag acc">Attention U-Net + XGBoost</span><span class="tag ok">电路分割 IoU 81%</span><span class="tag">密度误差 ±0.622 g/cm³</span>${cite("ifm25")}
+    </div>`;
+    $("cxSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{cxrMode=b.dataset.c;openAI("cxr",true)});
+    const mv=ev=>{const r=ev.currentTarget.getBoundingClientRect();const pt=ev.touches?ev.touches[0]:ev;cxrHover={x:(pt.clientX-r.left)/r.width,y:(pt.clientY-r.top)/r.height}};
+    $("aiCv").addEventListener("mousemove",mv);$("aiCv").addEventListener("touchmove",mv,{passive:true});
+  }
+}
+
+function drawAIAnim(now){
+  const cv=$("aiCv");if(!cv)return;
+  const{c,w,h}=fitCv(cv),T=tc();c.clearRect(0,0,w,h);
+  if(curAI==="bo"){
+    // 背景化学空间等高线（仅在 AI 探索后渐渐显露）
+    const rev=Math.min(1,BO.pts.length/6);
+    if(rev>0){
+      glow(c,w*BO.tx,h*BO.ty,95,[224,164,88],0.38*rev);
+      glow(c,w*0.28,h*0.72,70,[110,190,255],0.22*rev);
+    }
+    c.strokeStyle=T.line;c.lineWidth=1;
+    for(let i=1;i<5;i++){c.beginPath();c.moveTo(w*i/5,0);c.lineTo(w*i/5,h);c.stroke();c.beginPath();c.moveTo(0,h*i/5);c.lineTo(w,h*i/5);c.stroke()}
+    BO.pts.forEach((p,idx)=>{
+      const px=p.x*w,py=p.y*h,col=p.v>0.75?[245,175,65]:p.v>0.4?[100,195,255]:[140,145,160];
+      glow(c,px,py,24*p.v+8,col,.45);c.fillStyle=rgbs(col);c.beginPath();c.arc(px,py,p.byAI?6:4.5,0,7);c.fill();
+      if(p.byAI){c.strokeStyle=T.ink;c.lineWidth=1.5;c.stroke()}
+      if(idx===BO.pts.length-1){c.fillStyle=T.ink;c.font="600 11px sans-serif";c.fillText(`#${idx+1} 评分 ${(p.v*100).toFixed(0)}`,Math.min(w-82,px+9),Math.max(14,py-4))}
+    });
+    c.fillStyle=T.mute;c.font="11px sans-serif";c.fillText("横轴：无机簇核描述符 →",10,h-8);c.fillText("纵轴：有机配体特征 ↑",10,16);
+    if(!BO.pts.length){c.fillStyle=T.ink2;c.font="13px sans-serif";c.textAlign="center";c.fillText("点「人工盲试」或「AI 推荐」开始探索化学空间",w/2,h/2);c.textAlign="left"}
+  }else if(curAI==="sdl"){
+    if(SDL.run&&(!drawAIAnim._t||now-drawAIAnim._t>480)){
+      drawAIAnim._t=now;
+      if(SDL.iter<12){
+        SDL.iter++;
+        SDL.curNm+=(SDL.target-SDL.curNm)*0.42+(Math.random()-.5)*(14-SDL.iter);
+        SDL.plqy=Math.min(93,SDL.plqy+(92-SDL.plqy)*0.32+Math.random()*3);
+        SDL.hist.push(SDL.plqy);
+      }else{SDL.run=false;if($("sdlGo"))$("sdlGo").textContent="▶ 重跑闭环";toast("✅ 机器人闭环锁定目标波长！")}
+    }
+    const nodes=[[w*0.13,68,"💧 微泵配液"],[w*0.38,68,"🔬 微流控芯片"],[w*0.64,68,"🌈 在线测谱"],[w*0.87,68,"🤖 ML 优化器"]];
+    c.strokeStyle=T.line;c.lineWidth=2;
+    for(let i=0;i<3;i++){c.beginPath();c.moveTo(nodes[i][0]+40,68);c.lineTo(nodes[i+1][0]-40,68);c.stroke()}
+    c.beginPath();c.moveTo(nodes[3][0],88);c.lineTo(nodes[3][0],114);c.lineTo(nodes[0][0],114);c.lineTo(nodes[0][0],88);c.stroke();
+    if(SDL.run){
+      const p=(now/1600)%1,px=nodes[0][0]+(nodes[3][0]-nodes[0][0])*p;
+      glow(c,px,68,16,wlColor(Math.round(SDL.curNm)),.8);c.fillStyle=rgbs(wlColor(Math.round(SDL.curNm)));c.beginPath();c.arc(px,68,5,0,7);c.fill();
+    }
+    nodes.forEach(([x,y,lb])=>{
+      c.fillStyle=isDark()?"#1a1a1f":"#ffffff";c.strokeStyle=T.line;c.lineWidth=1.5;
+      c.beginPath();c.roundRect(x-46,y-20,92,40,9);c.fill();c.stroke();
+      c.fillStyle=T.ink;c.font="600 11.5px sans-serif";c.textAlign="center";c.fillText(lb,x,y+4);
+    });
+    c.textAlign="left";
+    // 下半部：实时光谱 + 收敛条
+    const col=wlColor(Math.round(SDL.curNm)),L=24,R=w*0.56,B=h-22,Top=130;
+    c.strokeStyle=T.line;c.beginPath();c.moveTo(L,B);c.lineTo(R,B);c.stroke();
+    const tx=L+(SDL.target-400)/220*(R-L);
+    c.strokeStyle=T.acc;c.setLineDash([3,3]);c.beginPath();c.moveTo(tx,Top);c.lineTo(tx,B);c.stroke();c.setLineDash([]);
+    c.fillStyle=rgbs(col,.55);c.beginPath();c.moveTo(L,B);
+    for(let l=400;l<=620;l+=2){const v=(SDL.plqy/100)*Math.exp(-0.5*((l-SDL.curNm)/26)**2);c.lineTo(L+(l-400)/220*(R-L),B-(B-Top)*v)}
+    c.lineTo(R,B);c.fill();
+    c.fillStyle=T.ink;c.font="12px sans-serif";
+    c.fillText(`迭代 #${SDL.iter}/12 · 实时峰位 ≈${Math.round(SDL.curNm)} nm · PLQY 趋势 ${Math.round(SDL.plqy)}%（示意）`,w*0.60,158);
+    // 柱状迭代史
+    SDL.hist.forEach((v,i)=>{const bx=w*0.60+i*14,bh=v/100*46;c.fillStyle=rgbs(col,.85);c.fillRect(bx,B-bh,10,bh)});
+  }else if(curAI==="syn"){
+    // 3 层神经网络动画
+    const cols=[w*0.16,w*0.50,w*0.84],cnts=[5,4,4],labs=["0","1","3","8"];
+    const pos=(li,ni)=>[cols[li],34+(h-68)*(ni/(cnts[li]-1))];
+    for(let a=0;a<5;a++)for(let b=0;b<4;b++){
+      const[x1,y1]=pos(0,a),[x2,y2]=pos(1,b);
+      c.strokeStyle=rgbs([224,164,88],0.12+synWeight*0.35);c.lineWidth=1+synWeight;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+    }
+    for(let a=0;a<4;a++)for(let b=0;b<4;b++){
+      const[x1,y1]=pos(1,a),[x2,y2]=pos(2,b),hit=labs[b]===synPred;
+      c.strokeStyle=hit?rgbs([74,222,128],0.55):T.line;c.lineWidth=hit?2:1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+    }
+    // 脉冲沿突触传递
+    const p=(now/900)%1;
+    for(let a=0;a<4;a++){const[x1,y1]=pos(0,a),[x2,y2]=pos(1,a);c.fillStyle=T.acc;c.beginPath();c.arc(x1+(x2-x1)*p,y1+(y2-y1)*p,3,0,7);c.fill()}
+    cnts.forEach((n,li)=>{for(let i=0;i<n;i++){
+      const[x,y]=pos(li,i),hit=li===2&&labs[i]===synPred;
+      c.fillStyle=hit?"#16a34a":(li===1?T.acc:T.sf3||T.line);c.strokeStyle=T.ink;c.lineWidth=1.4;
+      c.beginPath();c.arc(x,y,hit?13:9,0,7);c.fill();c.stroke();
+      if(li===2){c.fillStyle=hit?"#fff":T.ink;c.font="700 12px sans-serif";c.textAlign="center";c.fillText(labs[i],x,y+4);c.textAlign="left"}
+    }});
+    c.fillStyle=T.ink2;c.font="11.5px sans-serif";c.fillText(`突触电导权重 ${(synWeight*100).toFixed(0)}% → 识别输出：「${synPred}」`,12,h-10);
+  }else{
+    // 彩色 X 射线电路板 + AI 密度反演
+    const partsPCB=[
+      {n:"FR-4 环氧基板",rho:"1.85 g/cm³",x:0.06,y:0.12,w:0.88,h:0.76,g:"#52525b",rgb:"rgb(65,120,235)",ai:"rgb(59,130,246)"},
+      {n:"硅封装主控芯片",rho:"2.33 g/cm³",x:0.18,y:0.26,w:0.26,h:0.46,g:"#71717a",rgb:"rgb(70,210,140)",ai:"rgb(34,197,94)"},
+      {n:"铜箔走线层",rho:"8.96 g/cm³",x:0.50,y:0.24,w:0.34,h:0.16,g:"#a1a1aa",rgb:"rgb(245,180,55)",ai:"rgb(245,158,11)"},
+      {n:"锡铅焊球阵列",rho:"8.40 g/cm³",x:0.52,y:0.52,w:0.30,h:0.24,g:"#d4d4d8",rgb:"rgb(245,95,85)",ai:"rgb(239,68,68)"}
+    ];
+    let hit=partsPCB[0];
+    partsPCB.forEach(p=>{
+      const x=p.x*w,y=p.y*h,pw=p.w*w,ph=p.h*h;
+      c.fillStyle=cxrMode==="gray"?p.g:cxrMode==="rgb"?p.rgb:p.ai;
+      c.globalAlpha=cxrMode==="gray"?0.55:0.78;
+      c.beginPath();c.roundRect(x,y,pw,ph,8);c.fill();c.globalAlpha=1;
+      if(cxrMode==="ai"){c.strokeStyle="#fff";c.lineWidth=1.5;c.setLineDash([4,3]);c.stroke();c.setLineDash([])}
+      if(cxrHover.x>=p.x&&cxrHover.x<=p.x+p.w&&cxrHover.y>=p.y&&cxrHover.y<=p.y+p.h)hit=p;
+    });
+    // 十字探针
+    const hx=cxrHover.x*w,hy=cxrHover.y*h;
+    c.strokeStyle="#fff";c.lineWidth=1.2;c.beginPath();c.moveTo(hx-10,hy);c.lineTo(hx+10,hy);c.moveTo(hx,hy-10);c.lineTo(hx,hy+10);c.stroke();
+    c.fillStyle="rgba(10,10,14,.84)";c.beginPath();c.roundRect(12,10,335,28,8);c.fill();
+    c.fillStyle="#fff";c.font="12px sans-serif";
+    c.fillText(cxrMode==="gray"?`灰度接近，难以区分材质（示意）`:`${hit.n} · 参考密度 ${hit.rho}（交互示意）`,22,28);
+  }
+}
+
+/* ===================== 11. 图鉴与多样品光谱对比 ===================== */
+let dexFilter="all",cmpList=[];
+function drawDex(){
+  const list=MATS.filter(m=>dexFilter==="all"||m.cat===dexFilter);
+  $("dex").innerHTML=list.map(m=>{
+    const on=has(m.id),sel=cmpList.includes(m.id);
+    const srcO=RACKS[m.cat].src.find(x=>x.k===m.src),ligO=RACKS[m.cat].lig.find(x=>x.k===m.lig);
+    const methN=METHODS.find(x=>x.k===m.meth[0]).n;
+    if(on){
+      const qv=Math.max(0.18,Math.sqrt(m.q==null?0.6:m.q));
+      return `<div class="dx ${sel?"sel":""}" data-id="${m.id}">
+        <span class="badge">${m.cat==="cu"?"Cu(I)":"经典"}</span>
+        <div class="gem" style="background:${rgbs(m.col.rgb,qv)};box-shadow:0 0 ${22*qv}px ${rgbs(m.col.rgb,.7)}"></div>
+        <div class="nm">${m.f}</div>
+        <div class="note">${m.pills[0]} · ${m.qt}</div>
+        <div class="note" style="margin-top:3px;font-size:11px">${m.tag} ${cite(...m.r)}</div>
+      </div>`;
+    }
+    return `<div class="dx lock"><span class="badge">${m.cat==="cu"?"Cu(I)":"经典"}</span><div class="gem"></div><div class="nm">${m.f}</div>
+      <div class="note" style="font-size:11px">配方：${srcO.n} + ${ligO.n}<br>工艺：${methN}</div></div>`;
+  }).join("");
+  $("dex").querySelectorAll(".dx:not(.lock)").forEach(el=>el.onclick=ev=>{
+    if(ev.target.tagName==="A")return;
+    const id=el.dataset.id,idx=cmpList.indexOf(id);
+    if(idx>=0)cmpList.splice(idx,1);else{if(cmpList.length>=3)cmpList.shift();cmpList.push(id)}
+    drawDex();drawCmp();
+  });
+  $("refs").innerHTML=RK.map(k=>`<li>${REFS[k].c}. <a href="https://doi.org/${REFS[k].d}" target="_blank" rel="noopener">doi:${REFS[k].d}</a></li>`).join("");
+  drawCmp();
+}
+function drawCmp(){
+  const ms=cmpList.map(id=>MID[id]).filter(Boolean);
+  drawSpec($("cmpCv"),ms.map(m=>({fn:specOf(m),col:m.col.rgb})),{empty:"点下方已解锁卡片或「预设对比」叠加光谱"});
+  $("cmpLegend").innerHTML=ms.map(m=>`<span class="tag" style="border-color:${rgbs(m.col.rgb,.7)}"><b style="color:${rgbs(m.col.rgb)}">●</b> ${m.f} (${m.pills[0]})</span>`).join("");
+}
+$("cmpPreset1").onclick=()=>{cmpList=["cs3cu2i5","cspbbr3","yag"];drawDex()};
+$("cmpClear").onclick=()=>{cmpList=[];drawDex()};
+$("dexSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  dexFilter=b.dataset.f;$("dexSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));drawDex();
+});
+
+/* ===================== 12. 导航、开场与主循环 ===================== */
 let curSec="lab";
-function show(s){curSec=s;document.querySelectorAll("main>section").forEach(e=>e.classList.toggle("on",e.id==="s-"+s));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
- if(s==="dex")drawDex();if(s==="city"){drawCity();drawChal()}if(s==="theory")renderThCtl();window.scrollTo({top:0})}
-function drawIntro(now){const cv=document.getElementById("introCv");if(!cv||document.getElementById("intro").classList.contains("hide"))return;const{c,w,h}=fitCv(cv);c.clearRect(0,0,w,h);
- MATS.slice(0,7).forEach((m,i)=>{const x=w*(i+0.5)/7,y=h/2+Math.sin(now/600+i)*14,a=0.5+0.5*Math.sin(now/400+i*1.3);glow(c,x,y,40,m.col.rgb,0.5*a);c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=rgbs(m.col.rgb,0.85);c.fillRect(-9,-9,18,18);c.restore()})}
-function loop(now){try{drawIntro(now);if(curSec==="lab")drawLab(now);else if(curSec==="theory")drawTheory(now);else if(curSec==="city")drawCityAnim(now)}catch(e){console.error(e)}requestAnimationFrame(loop)}
-function init(){chips("pickA",AS,"A");chips("pickX",XS,"X");chips("pickC",CS,"C");updPick();
- document.getElementById("synBtn").onclick=synth;document.getElementById("uvBtn").onclick=lightUp;
- document.getElementById("actPick").innerHTML=ACTS.map(a=>`<button class="chip" data-k="${a.k}">${a.n}</button>`).join("");
- document.querySelectorAll("#actPick .chip").forEach(b=>b.onclick=()=>setAct(b.dataset.k));setAct("d10");
- document.getElementById("thCv").addEventListener("click",ev=>{if(TH.act!=="dim")return;const r=ev.currentTarget.getBoundingClientRect(),{gx,gy,ox,oy}=dimGeo(r.width);
-  const i=Math.round((ev.clientX-r.left-ox)/gx),j=Math.round((ev.clientY-r.top-oy)/gy);if(i>=0&&i<DCOL&&j>=0&&j<DROW)fireDim(i,j)});
- document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
- document.getElementById("startBtn").onclick=()=>document.getElementById("intro").classList.add("hide");
- if(Object.keys(S.dex).length)document.getElementById("startBtn").textContent="继续游戏 ▶";
- document.getElementById("resetBtn").onclick=()=>{if(confirm("清空全部进度？")){localStorage.removeItem(SKEY);location.reload()}};
- drawSpec(document.getElementById("specCv"),null);renderOrder();updHUD();checkOrders();requestAnimationFrame(loop)}
-window.addEventListener("resize",()=>{if(curSec==="city"&&cityMode==="sense")updThermo()});
+function show(s){
+  curSec=s;
+  document.querySelectorAll("main>section").forEach(e=>e.classList.toggle("on",e.id==="s-"+s));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+  if(s==="dex")drawDex();
+  if(s==="apps")renderApps();
+  if(s==="ai")renderAI();
+  if(s==="theory")renderThCtl();
+  window.scrollTo({top:0});
+}
+function redrawStatic(){
+  if(curSec==="dex")drawCmp();
+  if(curSec==="lab"&&cur&&uv)drawSpec($("specCv"),[{fn:curSpecFn(cur),col:curColor(cur).rgb}]);
+  else if(curSec==="lab")drawSpec($("specCv"),null);
+}
+function drawIntro(now){
+  const cv=$("introCv");if(!cv||$("intro").classList.contains("hide"))return;
+  const{c,w,h}=fitCv(cv);c.clearRect(0,0,w,h);
+  ["cs3cu2i5","cs3cu2cl5","yag","popy4","mtp","cspbbr3"].forEach((id,i)=>{
+    const m=MID[id],x=w*(i+0.5)/6,y=h/2+Math.sin(now/600+i)*10,a=0.55+0.45*Math.sin(now/420+i*1.2);
+    glow(c,x,y,34,m.col.rgb,0.45*a);c.save();c.translate(x,y);c.rotate(Math.PI/4);
+    c.fillStyle=rgbs(m.col.rgb,.9);c.fillRect(-8,-8,16,16);c.restore();
+  });
+}
+function loop(now){
+  try{
+    drawIntro(now);
+    if(curSec==="lab")drawLab(now);
+    else if(curSec==="theory")drawTheory(now);
+    else if(curSec==="apps")drawAppAnim(now);
+    else if(curSec==="ai")drawAIAnim(now);
+  }catch(e){console.error(e)}
+  requestAnimationFrame(loop);
+}
+function init(){
+  applyTheme();
+  $("rackSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>setRack(b.dataset.r));
+  setRack("cu");
+  $("synBtn").onclick=synth;$("uvBtn").onclick=lightUp;
+  $("actPick").innerHTML=ACTS.map(a=>`<button class="chip" data-k="${a.k}">${a.n}</button>`).join("");
+  $("actPick").querySelectorAll(".chip").forEach(b=>b.onclick=()=>setAct(b.dataset.k));setAct("d10");
+  $("thCv").addEventListener("click",ev=>{
+    if(TH.act!=="dim")return;
+    const r=ev.currentTarget.getBoundingClientRect(),{gx,gy,ox,oy}=dimGeo(r.width);
+    const i=Math.round((ev.clientX-r.left-ox)/gx),j=Math.round((ev.clientY-r.top-oy)/gy);
+    if(i>=0&&i<DCOL&&j>=0&&j<DROW)fireDim(i,j);
+  });
+  document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
+  $("startBtn").onclick=()=>$("intro").classList.add("hide");
+  if(Object.keys(S.dex).length)$("startBtn").textContent="继续探索 ▶";
+  $("resetBtn").onclick=()=>{if(confirm("清空全部图鉴与探索进度？")){localStorage.removeItem(SKEY);location.reload()}};
+  drawSpec($("specCv"),null);renderOrder();updHUD();checkOrders();requestAnimationFrame(loop);
+}
+window.addEventListener("resize",redrawStatic);
 init();
-
 </script>
 </body>
 </html>
