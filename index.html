@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>铜光工坊 v5 · 金属卤化物发光探索游戏</title>
-<meta name="description" content="有机无机杂化金属卤化物与铜(I)卤化物一体化交互游戏：选金属中心与阳离子/配体、定工艺合成 3D 到 0D 晶体、紫外暗箱点亮、原理动画、具体器件与 AI 融合实验。">
+<title>铜光工坊 v6 · 金属卤化物 × 有机发光探索游戏</title>
+<meta name="description" content="有机无机杂化金属卤化物、铜(I)卤化物与典型有机发光材料一体化交互游戏：合成 3D 到 0D 晶体、点亮 Alq3 / Ir(ppy)3 / TADF / 聚合物等有机发光材料、原理动画、多学科应用器件与 AI 融合实验。">
 <style>
 :root{
   --bg:#fafafa;--sf:#ffffff;--sf2:#f4f4f5;--sf3:#ececef;
@@ -158,6 +158,19 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
 .dx .nm{font-weight:700;font-size:13px;margin-bottom:2px}
 .dx .badge{position:absolute;top:7px;right:7px;font-size:10px;padding:1px 6px;border-radius:999px;background:var(--sf2);color:var(--mute);border:1px solid var(--line);font-family:var(--mono)}
 
+/* Organic emitters & cross-discipline flow */
+.org-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:10px 0}
+.flow button{flex:1;min-width:118px;background:var(--sf2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;text-align:left;transition:.15s}
+.flow button:hover{border-color:var(--line2)}
+.flow button.on{border-color:var(--acc);background:var(--acc-bg)}
+.flow button b{display:block;font-size:13px}
+.flow button small{color:var(--mute);font-size:11px}
+.flow .arr{align-self:center;color:var(--mute);font-weight:700}
+.step3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0}
+.step3 .st{background:var(--sf2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12.5px;color:var(--ink2)}
+.step3 .st b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+
 /* Synapse 5x5 grid */
 .syn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:190px;margin:6px auto}
 .syn-cell{aspect-ratio:1;border-radius:7px;border:1px solid var(--line);background:var(--sf2);transition:.15s;cursor:pointer}
@@ -197,8 +210,8 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
 
 <div class="intro" id="intro"><div class="box">
   <canvas id="introCv" width="380" height="110"></canvas>
-  <h1>铜光工坊 <span style="font-size:13px;font-weight:500;color:var(--acc)">v5</span></h1>
-  <p class="sub" style="margin-bottom:18px">挑金属卤化物、配阳离子与工艺，一站合成 3D 到 0D 发光晶体；<br>在紫外暗箱点亮铜(I)与有机无机杂化体系，玩转器件与 AI 融合实验。</p>
+  <h1>铜光工坊 <span style="font-size:13px;font-weight:500;color:var(--acc)">v6</span></h1>
+  <p class="sub" style="margin-bottom:18px">挑金属卤化物、配阳离子与工艺，一站合成 3D 到 0D 发光晶体；<br>再点亮 Alq3、Ir(ppy)₃、TADF 与聚合物等典型有机发光材料，玩转多学科器件与 AI 融合实验。</p>
   <button class="btn acc" id="startBtn" style="padding:10px 26px">进入工坊 ▶</button>
   <p class="note" style="margin-top:14px;font-size:11.5px">图动画为主 · 具体数字均附核验 DOI · 示意处已标明</p>
 </div></div>
@@ -208,6 +221,7 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
   <nav id="nav">
     <button data-s="lab" class="on">⚗ 合成工坊</button>
     <button data-s="theory">🔬 原理剧场</button>
+    <button data-s="org">🌈 有机发光</button>
     <button data-s="apps">⚡ 具体应用</button>
     <button data-s="ai">🤖 AI × 发光</button>
     <button data-s="dex">📖 图鉴对比</button>
@@ -281,10 +295,36 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
   </div>
 </section>
 
+<!-- ===================== 2b. 有机发光材料 ===================== -->
+<section id="s-org">
+  <h2>有机发光材料 · 经典八色</h2>
+  <p class="sub">金属卤化物之外，OLED 与生物成像的主力是纯有机分子：点一张卡，把它放进暗箱通电/照紫外点亮，看颜色、光谱与发光机理（已点亮 <b id="orgN">0</b>/8）。<span class="schem">峰位为典型值示意</span></p>
+  <div class="org-grid" id="orgGrid"></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <div><h3 style="margin:0;font-size:16px" id="orgTitle">选一种材料点亮</h3><span class="note" id="orgSub"></span></div>
+      <button class="btn uv sm" id="orgBtn">💡 通电 / 紫外点亮</button>
+    </div>
+    <canvas id="orgCv" height="215"></canvas>
+    <canvas id="orgSpec" height="96" style="margin-top:10px"></canvas>
+    <div class="kv-row" id="orgTags"></div>
+    <div class="note" id="orgNote" style="margin-top:6px"></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <span class="lbl" style="margin:0 0 6px">和金属卤化物比一比</span>
+    <div class="note">有机小分子/聚合物：结构可设计、柔性可溶液加工，是今天手机 OLED 屏的主力；短板是蓝光寿命与效率。金属卤化物（含 Cu(I)）：发光效率高、颜色靠组分/维度调，闪烁成像与低成本照明见长，稳定性仍在攻关。两条路线常在同一器件里配合——比如有机层负责输运电荷、卤化物层负责发光。</div>
+  </div>
+</section>
+
 <!-- ===================== 3. 具体应用 ===================== -->
 <section id="s-apps">
   <h2>具体应用 · 交互器件台</h2>
-  <p class="sub">点亮五个真实器件场景，上手调参数，横向对比有机无机杂化与铜(I)金属卤化物的实测指标（已探索 <b id="litN">0</b>/5）。</p>
+  <p class="sub">点亮五个真实器件场景，上手调参数，横向对比有机无机杂化与铜(I)金属卤化物的实测指标（已探索 <b id="litN">0</b>/5）。每个器件都是材料、光学、电子与应用学科的交叉产物——先点上方四门学科看它们怎么接力。</p>
+  <div class="card" style="margin-bottom:14px">
+    <span class="lbl" style="margin:0">🧬 多学科交叉：一个发光器件，要四门学科接力</span>
+    <div class="flow" id="xdFlow"></div>
+    <div class="note" id="xdNote"></div>
+  </div>
   <div class="scene-grid" id="appGrid"></div>
   <div class="card" id="appStage"></div>
 </section>
@@ -292,7 +332,18 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
 <!-- ===================== 4. AI × 发光 ===================== -->
 <section id="s-ai">
   <h2>AI × 金属卤化物 · 前沿融合案例</h2>
-  <p class="sub">机器学习筛选闪烁体与无铅杂化相、机器人微流控闭环合成、铜卤人工突触与深度学习彩色 X 光成像——四组实发表案例，全部可上手玩。</p>
+  <p class="sub">先看清 AI 的三步活（预测 → 筛选/逆向设计 → 闭环实验），再上手四组实发表案例：机器学习筛选闪烁体与无铅杂化相、机器人微流控闭环合成、铜卤人工突触与深度学习彩色 X 光成像。</p>
+  <div class="card" style="margin-bottom:14px">
+    <span class="lbl" style="margin:0">🤖 AI 在发光材料里到底做什么？三步</span>
+    <div class="step3">
+      <div class="st"><b>① 预测</b>喂给模型已有材料的「结构 → 发光颜色/效率」数据，学完后新分子还没合成，就先估它发什么光、亮不亮。</div>
+      <div class="st"><b>② 筛选与逆向设计</b>候选成千上万时先用模型打分，只挑最有希望的去做实验；也能反过来：先定想要的颜色，让模型倒推该长什么结构。</div>
+      <div class="st"><b>③ 闭环实验</b>机器人按模型建议自动配液、合成、测光谱，结果喂回模型修正——越做越准，少走弯路。</div>
+    </div>
+    <div class="lbl" style="margin:6px 0">试一试逆向设计：先选你想要的光</div>
+    <div class="chips" id="aiWant"></div>
+    <div class="note" id="aiWantNote" style="margin-top:8px"></div>
+  </div>
   <div class="scene-grid" id="aiGrid"></div>
   <div class="card" id="aiStage"></div>
 </section>
@@ -334,7 +385,7 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
   <p style="text-align:center;margin-top:14px"><button class="btn ghost sm" id="resetBtn">清空存档重新探索</button></p>
 </section>
 
-<div class="foot">铜光工坊 v5 · 纯前端单文件 · 简白/简黑自适应深色模式 · 动画为示意，具体数字均附核验 DOI</div>
+<div class="foot">铜光工坊 v6 · 纯前端单文件 · 简白/简黑自适应深色模式 · 动画为示意，具体数字均附核验 DOI</div>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -547,7 +598,7 @@ const NON_CU_IDS=["mapbbr3","edbe_pb","pb_1d","sn_0d","sb_0d","mn_tea","zn_rtp"]
 
 /* ===================== 5. 存档与积分 ===================== */
 const SKEY="cuGlow_v5";
-let S={dex:{},ord:0,done:{},apps:{},ai:{},stars:0};
+let S={dex:{},ord:0,done:{},apps:{},ai:{},org:{},stars:0};
 try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.dex)S=Object.assign(S,o)}catch(e){}
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("on"),2500)}
@@ -1545,6 +1596,136 @@ function drawAIAnim(now){
   }
 }
 
+
+/* ===================== 10b. 典型有机发光材料（八色点亮） ===================== */
+const ORGS=[
+ {id:"dpvbi",f:"DPVBi",cn:"深蓝荧光分子",pk:452,fw:55,mech:"fluor",mechN:"荧光（单重态直接发光）",
+  sum:"OLED 经典蓝光发光/主体材料：激发后从单重态直接跃回基态发深蓝光，快而纯。",
+  app:"OLED 蓝光层",tags:["≈452 nm 深蓝","荧光","OLED 蓝光"]},
+ {id:"alq3",f:"Alq3",cn:"八羟基喹啉铝",pk:520,fw:85,mech:"fluor",mechN:"荧光 + 电子传输",
+  sum:"1987 年首个高效 OLED 的发光层就是它：既发绿光、又能传电子，有机发光的开山材料。",
+  app:"OLED 发光/电子传输层",tags:["≈520 nm 绿","荧光","OLED 开山之作"]},
+ {id:"irppy",f:"Ir(ppy)₃",cn:"铱配合物磷光材料",pk:510,fw:60,mech:"phos",mechN:"磷光（重原子铱帮三线态发光）",
+  sum:"铱的重原子效应让原本不发光的三线态也能发绿光——电激发产生的激子几乎全能用上，效率远超普通荧光。",
+  app:"高效 OLED 绿光层",tags:["≈510 nm 绿","磷光","激子利用率近 100%"]},
+ {id:"dmacdps",f:"DMAC-DPS",cn:"天蓝 TADF 材料",pk:470,fw:70,mech:"tadf",mechN:"TADF（热活化延迟荧光）",
+  sum:"不用贵金属：分子设计让三线态借室温热量跳回单重态再发光，纯有机也能把激子用满。",
+  app:"无贵金属高效 OLED",tags:["≈470 nm 天蓝","TADF","纯有机高效率"]},
+ {id:"mehppv",f:"MEH-PPV",cn:"发光聚合物",pk:590,fw:90,mech:"poly",mechN:"聚合物发光（共轭链激子）",
+  sum:"一长条共轭高分子链像一串小发光单元：可溶于溶剂、能印刷成柔性大面积发光膜。",
+  app:"柔性/印刷发光器件",tags:["≈590 nm 橙红","聚合物","可溶液加工"]},
+ {id:"dcjtb",f:"DCJTB",cn:"红光荧光掺杂剂",pk:620,fw:70,mech:"fluor",mechN:"荧光（主体传能给掺杂剂）",
+  sum:"自己不单独成膜，少量掺进主体材料里接力发红光——掺杂是 OLED 调色的常用手法。",
+  app:"OLED 红光掺杂",tags:["≈620 nm 红","荧光掺杂","能量转移发光"]},
+ {id:"fluorescein",f:"荧光素",cn:"Fluorescein 染料",pk:515,fw:45,mech:"dye",mechN:"染料荧光（溶液中发光）",
+  sum:"水溶液里发强黄绿光、对酸碱度敏感：医院眼底造影、细胞标记都靠它把看不见的变成看得见的。",
+  app:"生物成像 / pH 探针",tags:["≈515 nm 黄绿","染料荧光","生物成像"]},
+ {id:"rhodamine",f:"罗丹明 B",cn:"Rhodamine B 染料",pk:575,fw:50,mech:"dye",mechN:"染料荧光（激光染料）",
+  sum:"粉红色强荧光染料，曾是可调谐染料激光的主力增益介质，也广泛用于示踪与成像。",
+  app:"染料激光 / 示踪成像",tags:["≈575 nm 粉红","染料荧光","激光增益介质"]}
+];
+ORGS.forEach(m=>{m.col=specColor(specOf({pk:[m.pk],fw:m.fw}))});
+let curOrg="dpvbi",orgOn=false;
+function orgOf(){return ORGS.find(m=>m.id===curOrg)}
+function renderOrg(){
+  $("orgN").textContent=Object.keys(S.org||{}).length;
+  $("orgGrid").innerHTML=ORGS.map(m=>{
+    const lit=!!(S.org&&S.org[m.id]);
+    return `<button class="sc-btn ${curOrg===m.id?"on":""} ${lit?"lit":""}" data-k="${m.id}">
+      <div class="s-ic"><span style="width:22px;height:22px;border-radius:7px;transform:rotate(45deg);background:${rgbs(m.col.rgb,lit?0.95:0.35)};box-shadow:0 0 ${lit?14:0}px ${rgbs(m.col.rgb,.8)}"></span><span class="s-dot"></span></div>
+      <b>${m.f}</b><small>${m.cn} · ${m.tags[0]}</small></button>`;
+  }).join("");
+  $("orgGrid").querySelectorAll(".sc-btn").forEach(b=>b.onclick=()=>{curOrg=b.dataset.k;orgOn=false;renderOrg()});
+  const m=orgOf();
+  $("orgTitle").textContent=m.f+" · "+m.cn;
+  $("orgSub").textContent=m.mechN+" ｜ 典型应用："+m.app;
+  $("orgBtn").textContent=orgOn?"⏻ 关掉":"💡 通电 / 紫外点亮";
+  $("orgTags").innerHTML=m.tags.map((x,i)=>`<span class="tag ${i===0?"acc":""}">${x}</span>`).join("");
+  $("orgNote").textContent=orgOn?m.sum:"点「通电 / 紫外点亮」，看它发什么颜色的光、电子怎么走。";
+  drawSpec($("orgSpec"),orgOn?[{fn:specOf({pk:[m.pk],fw:m.fw}),col:m.col.rgb}]:null,{empty:"点亮后显示发光光谱（峰位为典型值示意）"});
+}
+function drawOrgAnim(now){
+  const cv=$("orgCv");if(!cv)return;
+  const{c,w,h}=fitCv(cv),T=tc(),m=orgOf(),col=m.col.rgb;
+  c.clearRect(0,0,w,h);
+  if(orgOn){c.fillStyle=T.dark;c.fillRect(0,0,w,h)}
+  // left: vial / film glowing
+  const vx=w*0.22,vy=h/2;
+  if(orgOn)glow(c,vx,vy,86,col,.55+.18*Math.sin(now/420));
+  c.strokeStyle=orgOn?"rgba(255,255,255,.55)":T.glass;c.lineWidth=2;
+  c.beginPath();c.roundRect(vx-34,vy-58,68,116,12);c.stroke();
+  c.fillStyle=orgOn?rgbs(col,.88):T.sf3;
+  c.beginPath();c.roundRect(vx-29,vy-8,58,61,9);c.fill();
+  if(orgOn)for(let i=0;i<7;i++){const px=vx-22+((i*37+now/28)%44),py=vy+44-((i*53+now/16)%48);
+    c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.arc(px,py,1.8,0,7);c.fill()}
+  c.fillStyle=orgOn?"#e8e8ee":T.ink2;c.font="600 12.5px sans-serif";c.textAlign="center";
+  c.fillText(m.f,vx,vy+82);c.textAlign="left";
+  // right: energy-level mechanism
+  const ink=orgOn?"#e8e8ee":T.ink,ink2=orgOn?"#a1a1aa":T.ink2;
+  const xl=w*0.52,xr=w*0.80,s0=h-52,s1=58,t1=92;
+  const lvl=(x,y,lb)=>{c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(x-46,y);c.lineTo(x+46,y);c.stroke();
+    c.fillStyle=ink2;c.font="11.5px sans-serif";c.fillText(lb,x-44,y-8)};
+  lvl(xl,s0,"S₀ 基态");
+  if(m.mech==="fluor"||m.mech==="dye"||m.mech==="poly"){
+    lvl(xl,s1,m.mech==="poly"?"共轭链激发态":"S₁ 单重态");
+    if(orgOn){const p=(now/900)%1;c.strokeStyle=rgbs(col);c.lineWidth=3;
+      c.beginPath();c.moveTo(xl,s1+4);c.lineTo(xl,s0-4);c.stroke();
+      glow(c,xl,s1+(s0-s1)*p,15,col,.8);
+      wave(c,xl+16,(s1+s0)/2,Math.min(w-14,xl+96),(s1+s0)/2-18,rgbs(col),now/45,4,2.4)}
+    c.fillStyle=ink;c.font="12px sans-serif";c.fillText(m.mech==="poly"?"激子沿共轭链迁移后发光":"激发 → 直接跃回发光（快）",xl-46,h-16);
+  }else{
+    lvl(xl,s1,"S₁ 单重态");lvl(xr,t1,"T₁ 三线态");
+    c.strokeStyle="#8b5cf6";c.lineWidth=2;c.setLineDash([4,3]);
+    c.beginPath();c.moveTo(xl+46,s1);c.lineTo(xr-46,t1);c.stroke();c.setLineDash([]);
+    c.fillStyle="#8b5cf6";c.font="11.5px sans-serif";c.fillText("ISC",((xl+xr)/2)-10,(s1+t1)/2-6);
+    if(orgOn){
+      if(m.mech==="phos"){
+        const p=(now/1500)%1;c.strokeStyle=rgbs(col);c.lineWidth=3;
+        c.beginPath();c.moveTo(xr,t1+4);c.lineTo(xr,s0-4);c.stroke();
+        glow(c,xr,t1+(s0-t1)*p,15,col,.8);
+        wave(c,xr+16,(t1+s0)/2,Math.min(w-14,xr+84),(t1+s0)/2-18,rgbs(col),now/55,4,2.4);
+      }else{
+        const p=(now/1400)%1,px=xr+(xl-xr)*p,py=t1+(s1-t1)*p-Math.sin(p*Math.PI)*22;
+        c.strokeStyle=T.acc;c.lineWidth=2;c.setLineDash([5,4]);
+        c.beginPath();c.moveTo(xr-46,t1);c.quadraticCurveTo((xl+xr)/2,s1-28,xl+46,s1);c.stroke();c.setLineDash([]);
+        glow(c,px,py,15,[224,164,88],.75);
+        c.strokeStyle=rgbs(col);c.lineWidth=3;c.beginPath();c.moveTo(xl,s1+4);c.lineTo(xl,s0-4);c.stroke();
+        wave(c,xl-16,(s1+s0)/2,Math.max(w*0.40,xl-92),(s1+s0)/2-18,rgbs(col),now/45,4,2.4);
+      }
+    }
+    c.fillStyle=ink;c.font="12px sans-serif";
+    c.fillText(m.mech==="phos"?"三线态被铱「解锁」直接发光":"三线态借热量跳回 S₁ 再发光",xl-46,h-16);
+  }
+}
+
+/* ===================== 10c. 应用多学科交叉 + AI 逆向设计小互动 ===================== */
+const XD=[
+ {k:"mat",ic:"🧪",n:"材料化学",s:"造出发光分子/晶体",d:"化学家设计结构：换配体、换卤素、掺杂——决定发什么颜色、亮不亮、稳不稳。本游戏合成工坊与有机八色就是这一环。"},
+ {k:"opt",ic:"🔭",n:"光学物理",s:"管光怎么出来",d:"物理学家算能级与激子：荧光、磷光、TADF、自陷激子各走哪条路，光谱多宽、偏振如何——原理剧场讲的正是这一环。"},
+ {k:"elec",ic:"⚡",n:"电子工程",s:"把电变成光（或反之）",d:"工程师做器件：电极、输运层、驱动电路，让电子空穴在发光层相遇；闪烁体则反过来把 X 射线变成可见光再读出成像。"},
+ {k:"app",ic:"🏥",n:"生物医学与信息",s:"光用在哪里",d:"医生与信息科学家提需求：低剂量 X 光成像、细胞标记、防伪加密、3D 显示——需求反过来倒逼材料改配方，交叉就闭环了。"}
+];
+let curXD="mat";
+function renderXD(){
+  $("xdFlow").innerHTML=XD.map((x,i)=>(i?'<span class="arr">→</span>':"")+
+    `<button data-k="${x.k}" class="${curXD===x.k?"on":""}"><b>${x.ic} ${x.n}</b><small>${x.s}</small></button>`).join("");
+  $("xdFlow").querySelectorAll("button").forEach(b=>b.onclick=()=>{curXD=b.dataset.k;renderXD()});
+  $("xdNote").textContent=XD.find(x=>x.k===curXD).d;
+}
+const AIWANT=[
+ {k:"blue",n:"🔵 要深蓝光",d:"模型会优先推荐：DPVBi 类有机蓝光分子、DMAC-DPS 类 TADF，或 Cs₃Cu₂I₅ / (TEA)₂Cu₂Br₄ 等蓝光卤化物——再按效率与寿命排序，先做最有希望的几支。"},
+ {k:"green",n:"🟢 要高效绿光",d:"模型会优先推荐：Ir(ppy)₃ 磷光、Alq3 荧光，或 (TEA)₂MnBr₄、Cs₃Cu₂Cl₅ 等绿光卤化物，并预测掺杂浓度与器件效率。"},
+ {k:"red",n:"🔴 要红光",d:"模型会优先推荐：DCJTB 掺杂、MEH-PPV 聚合物，或 (Ph₄P)₂SbCl₅ 红光卤化物，并估算色纯度与稳定性。"},
+ {k:"white",n:"⚪ 要白光照明",d:"模型会拼配比：蓝+黄或红绿蓝三色混光（如本游戏白光混色台），或找单组分宽带白光卤化物，先算显色指数再动手。"},
+ {k:"xray",n:"🩻 要 X 射线成像",d:"模型按光产额与检测限筛选闪烁体：铜碘簇、Cs₃Cu₂I₅:Tl 等——真实案例里 ML 模型 R²=0.88，找到了发光 56× PbWO₄ 的闪烁体（见下方案例）。"}
+];
+let curWant="blue";
+function renderWant(){
+  $("aiWant").innerHTML=AIWANT.map(x=>`<button class="chip ${curWant===x.k?"on":""}" data-k="${x.k}">${x.n}</button>`).join("");
+  $("aiWant").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{curWant=b.dataset.k;renderWant()});
+  $("aiWantNote").textContent=AIWANT.find(x=>x.k===curWant).d;
+}
+
 /* ===================== 11. 统一图鉴（按维度筛选）与多样品光谱对比 ===================== */
 let dexFilter="all",cmpList=[];
 function matchDim(m,f){
@@ -1600,13 +1781,15 @@ function show(s){
   document.querySelectorAll("main>section").forEach(e=>e.classList.toggle("on",e.id==="s-"+s));
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
   if(s==="dex")drawDex();
-  if(s==="apps")renderApps();
-  if(s==="ai")renderAI();
+  if(s==="org")renderOrg();
+  if(s==="apps"){renderXD();renderApps()}
+  if(s==="ai"){renderWant();renderAI()}
   if(s==="theory")renderThCtl();
   window.scrollTo({top:0});
 }
 function redrawStatic(){
   if(curSec==="dex")drawCmp();
+  if(curSec==="org")renderOrg();
   if(curSec==="lab"&&cur&&uv)drawSpec($("specCv"),[{fn:curSpecFn(cur),col:curColor(cur).rgb}],{tag:cur.flag?"峰位示意":(cur.halTune?`MAPbX₃ (${halLabelOf(halVal)}) ≈${halNmOf(halVal)} nm`:"峰形示意")});
   else if(curSec==="lab")drawSpec($("specCv"),null);
 }
@@ -1624,6 +1807,7 @@ function loop(now){
     drawIntro(now);
     if(curSec==="lab")drawLab(now);
     else if(curSec==="theory")drawTheory(now);
+    else if(curSec==="org")drawOrgAnim(now);
     else if(curSec==="apps")drawAppAnim(now);
     else if(curSec==="ai")drawAIAnim(now);
   }catch(e){console.error(e)}
@@ -1645,6 +1829,9 @@ function init(){
   $("startBtn").onclick=()=>$("intro").classList.add("hide");
   if(Object.keys(S.dex).length)$("startBtn").textContent="继续探索 ▶";
   $("resetBtn").onclick=()=>{if(confirm("清空全部图鉴与探索进度？")){localStorage.removeItem(SKEY);location.reload()}};
+  $("orgBtn").onclick=()=>{orgOn=!orgOn;
+    if(orgOn&&!(S.org&&S.org[curOrg])){S.org=S.org||{};S.org[curOrg]=1;save();addStar(1,"点亮有机发光材料："+orgOf().f)}
+    renderOrg()};
   drawSpec($("specCv"),null);renderOrder();updHUD();checkOrders();requestAnimationFrame(loop);
 }
 window.addEventListener("resize",redrawStatic);
