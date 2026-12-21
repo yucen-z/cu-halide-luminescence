@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>铜光工坊 v7 · 金属卤化物 × 有机发光探索游戏</title>
+<title>铜光工坊 v8 · 金属卤化物 × 有机发光探索游戏</title>
 <meta name="description" content="有机无机杂化金属卤化物、铜(I)卤化物与典型有机发光材料一体化交互游戏：合成 3D 到 0D 晶体、点亮 Alq3 / Ir(ppy)3 / TADF / 聚合物等有机发光材料、每个有机物附结构式、原理动画、多学科应用器件、AI 融合实验与领域反思。">
 <style>
 :root{
@@ -235,7 +235,7 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
 
 <div class="intro" id="intro"><div class="box">
   <canvas id="introCv" width="380" height="110"></canvas>
-  <h1>铜光工坊 <span style="font-size:13px;font-weight:500;color:var(--acc)">v7</span></h1>
+  <h1>铜光工坊 <span style="font-size:13px;font-weight:500;color:var(--acc)">v8</span></h1>
   <p class="sub" style="margin-bottom:18px">挑金属卤化物、配阳离子与工艺，一站合成 3D 到 0D 发光晶体；<br>再点亮 Alq3、Ir(ppy)₃、TADF 与聚合物等典型有机发光材料，玩转多学科器件与 AI 融合实验，最后一起想想这个领域还没解决的事。</p>
   <button class="btn acc" id="startBtn" style="padding:10px 26px">进入工坊 ▶</button>
   <p class="note" style="margin-top:14px;font-size:11.5px">图动画为主 · 具体数字均附核验 DOI · 示意处已标明</p>
@@ -417,65 +417,15 @@ select{background:var(--sf2);color:var(--ink);border:1px solid var(--line);borde
 <!-- ===================== 6. 反思 ===================== -->
 <section id="s-reflect">
   <h2>反思 · 这个领域还没解决的事</h2>
-  <p class="sub">前面几栏讲的都是「能做出来什么」。这一栏换个方向：做完这些之后，对金属卤化物发光这个领域还有哪些疑问和保留。不是结论，也不是唱反调，只是觉得做研究要把难处也摆出来。</p>
   <div class="refl-grid">
-
     <div class="refl">
-      <span class="k">01 · 数字与条件</span>
-      <h3>一个百分比，离开测试条件就没有意义</h3>
-      <p>同一个 Cs₃Cu₂I₅，单晶 PLQY 报到 ≈90%，无溶剂球磨粉是 74.5%，做成 PDMS 复合膜又写「&gt;90%」；换个激发波长、换个温度，数字还能再变。文献里的 98%、99.9% 往往来自单晶或极稀的薄膜，大面积厚膜、连续光照、湿热环境下能剩多少，常常不写。</p>
-      <p>这不是谁在造假——每个数字都有它的条件。问题是比较的时候只盯着百分号。看一个数，先问三件事：什么样品形态、什么激发、测了多久。<span class="refslot" data-ref="'jun18','adom22'"></span></p>
-      <p class="q">「效率高」不等于「材料好」，更不等于「能做器件」。</p>
+      <span class="k">反思</span>
+      <p>这个领域的问题还是「漂亮数字多，能用的数据少」。PLQY 多在单晶或极稀薄膜、特定激发下测得，换到厚膜、连续光照和湿热环境就掉下来；发光归属也常是测完贴上的标签，自陷激子、簇中心跃迁各说各话。无铅替代各有软肋，Cu(I) 易氧化，Sn(II) 易变价，无铅不等于稳定便宜。论文扎堆少数明星体系，寿命、批次一致性这些真正决定能不能用的数据却少有人报。</p>
     </div>
-
-    <div class="refl">
-      <span class="k">02 · 机理与标签</span>
-      <h3>名字起好了，不等于理解了</h3>
-      <p>「自陷激子」「TADF」「簇中心跃迁」这些词很顺手，但有时是测完之后贴上去的标签，而不是事先能用的设计规则。同一个 Cu(I) 卤化物，不同课题组给出的发光归属不一样：是铜—铜相互作用，是卤素到金属的电荷转移，还是两者混在一起，讨论了很多年。</p>
-      <p>真正站得住的判据是可检验的：变温寿命、压力或温度引起的位移、结构畸变有多大、换成同族金属后怎么变。标签能帮记忆，不能当原因用。<span class="refslot" data-ref="'perr11','chemsci23'"></span></p>
-    </div>
-
-    <div class="refl">
-      <span class="k">03 · 无铅的代价</span>
-      <h3>换掉铅，麻烦并没有消失，只是换了地方</h3>
-      <p>铅的毒性和钙钛矿的稳定性，是把研究推向 Cu(I)、Sn(II)、Sb(III)、Mn(II) 的主要动力。可替代元素各有各的软肋：Cu(I) 在有氧、有水、受热时容易氧化成不发光的 Cu²⁺；Sn(II) 容易被氧化成 Sn(IV)；有些合成还得用 H₃PO₂ 还原、在惰性气氛里操作。</p>
-      <p>所以「无铅」和「稳定、便宜、环保」不能直接划等号。论文写「空气稳定」，要接着问：放了多久、多厚、有没有包覆、封了什么。<span class="refslot" data-ref="'anm23','ami21'"></span></p>
-    </div>
-
-    <div class="refl">
-      <span class="k">04 · 效率与寿命</span>
-      <h3>发光数据铺天盖地，寿命数据寥寥无几</h3>
-      <p>PLQY、光产额、FWHM、EQE 这类数字每篇都有；但真正决定能不能用的工作寿命、工作温度、辐照耐受、批次一致性，常常只有一句话，甚至没有。X 射线成像看的是检测限、余辉和空间分辨率，照明看的是显色指数和几千小时后的衰减，这些都需要时间和场景来检验。</p>
-      <p>游戏里把 (OA)₄CuI₅ 放进来当反例：双峰暖白、色坐标漂亮，室温 PLQY 只有 ≈0.2%。「好看」和「好用」是两回事。<span class="refslot" data-ref="'li26'"></span></p>
-      <p class="q">杂志封面看的是发光照片，用户关心的是三年后还亮不亮。</p>
-    </div>
-
-    <div class="refl">
-      <span class="k">05 · AI 与自动化</span>
-      <h3>模型帮的是筛选，不是理解</h3>
-      <p>现在的机器学习案例，训练集多是几十到几百条自建数据；在这一小片空间里插值不错，一旦换金属、换阳离子、换合成路线，外推能力就明显下降。机器人平台把配液误差和重复劳动降下来了，但它不会自己「想到」一个新结构；它按要求跑完一万次，仍然只回答我们问过的问题。</p>
-      <p>真正的瓶颈仍是数据和可解释的结构—性质关系：什么数据该测、测多少、怎么算误差，比换一个更大的模型更要紧。<span class="refslot" data-ref="'anie25','nc25','nr24'"></span></p>
-    </div>
-
-    <div class="refl">
-      <span class="k">06 · 热度与需求</span>
-      <h3>论文集中在少数明星材料上</h3>
-      <p>大量课题组挤在少数体系里——Cs₃Cu₂I₅、CsCu₂I₃、(TEA)₂Cu₂Br₄ 这一类。它们确实好，但资源过度集中，也意味着很多「冷门」但可能有用的体系没人碰。应用叙述里常出现「可替代铅」「低成本」「柔性大面积」，这些需要时间和中试来检验。</p>
-      <p>看到「next big thing」的说法，先问三句：谁在用、用了多久、坏在哪。<span class="refslot" data-ref="'jmcc26','nc20mn','afm21mn'"></span></p>
-    </div>
-
-    <div class="refl">
-      <span class="k">07 · 交叉与自我</span>
-      <h3>跨学科不是坐在一间会议室里</h3>
-      <p>化学家看产率，物理学家看机理，工程师看寿命，医生看剂量和图像；每门学科说的「好」不是同一个东西。真正的交叉发生在项目开始之前：一起定指标、一起定误差怎么算。很多合作停在共同署名，原因是最初没有把标准对齐。</p>
-      <p>这个游戏也一样。为了让人玩得下去，合成被压成几秒钟，失败只有一句提示，绝大多数走不通的路线没有出现；动画里的能级是示意的，不是计算结果。科普免不了简化，只希望简化的是细节，不是难处——所以把这一栏放在最后，算是给前面一路顺利的合成泼一点冷水。</p>
-    </div>
-
   </div>
-  <p class="note" style="margin-top:14px;text-align:center">这一栏写的是看法，不是定论；有不同意见，欢迎带着自己的数据来反驳。</p>
 </section>
 
-<div class="foot">铜光工坊 v7 · 纯前端单文件 · 简白/简黑自适应深色模式 · 动画为示意，具体数字均附核验 DOI</div>
+<div class="foot">铜光工坊 v8 · 纯前端单文件 · 简白/简黑自适应深色模式 · 动画为示意，具体数字均附核验 DOI</div>
 </main>
 <div class="toast" id="toast"></div>
 
